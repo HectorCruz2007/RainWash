@@ -21,6 +21,7 @@
         <ul class="navbar-nav me-auto">
           {# Cada app agrega aquí el enlace a su sección, uno por línea. #}
           <li class="nav-item"><a class="nav-link" href="{% url 'inicio' %}">Inicio</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'parcelas:lista' %}">Parcelas</a></li>
           {% if user.is_staff %}
           <li class="nav-item"><a class="nav-link" href="{% url 'admin:index' %}">Administración</a></li>
           {% endif %}

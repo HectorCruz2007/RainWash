@@ -6,37 +6,56 @@ cuánta escurre y dónde se acumula o erosiona.
 
 ## Estado actual
 
-Esqueleto del proyecto (Día 1 del plan):
+**Día 1 (A):** esqueleto del proyecto.
 
 - Inicio y cierre de sesión (RF-11.1).
 - Usuario propio con cinco roles: administrador, técnico agrícola, analista
   hidrológico, productor agrícola y usuario de consulta.
-- Modelo `Parcela` (nombre, descripción, polígono GeoJSON, superficie y propietario),
-  administrable desde `/admin/`.
 - `ProcedenciaMixin`: campos comunes para saber de dónde salió un dato y si es una
   medición o una estimación.
 - CI en GitHub Actions y scripts de apoyo para `tree.txt` y para los videos.
-- `motor/hidrologia.py` (C): estima el escurrimiento por Curva Número a partir de la
-  lluvia, el grupo hidrológico de suelo y el uso de suelo, con pruebas en `tests/hidrologia/`.
-- `motor/unidades.py` (C): conversiones entre mm, m, ha, m² y mm/h, con validadores.
-- `motor/hidrologia.py` (C): método racional, Kirpich, tablas de CN por condición e
-  infiltración F = P − Q.
-- App `suelos` (C, RF-03): tipo, textura, grupo hidrológico, infiltración, permeabilidad,
+
+**Día 2 (A):** parcelas sobre el mapa.
+
+- Registrar, editar y borrar parcelas con nombre, descripción y superficie declarada
+  (RF-01.6), y dibujar su polígono en un mapa (RF-01.5).
+- Superficie calculada automáticamente al guardar (RF-01.7): `motor/geodesia.py`
+  proyecta el polígono a metros con una proyección de área igual centrada en la parcela
+  y aplica el teorema de Green (fórmula del shoelace).
+- Puntos con latitud, longitud y elevación en m.s.n.m. (RF-01.1, RF-01.2), capturados
+  con un clic en el mapa y mostrados sobre él (RF-01.4). Un punto fuera del polígono se
+  guarda con un aviso.
+- Validación de coordenadas, elevaciones y polígonos (RF-01.8): rangos posibles en la
+  Tierra, al menos 3 vértices distintos y bordes que no se cruzan.
+- Cada usuario ve solo sus parcelas; el administrador ve todas.
+- `motor/fuentes/base.py`: cliente HTTP para las fuentes externas, con tiempo límite,
+  reintentos, intervalo mínimo entre consultas y caché en `datos_cache/`.
+
+**Días 1 y 2 (C):** hidrología y suelos.
+
+- `motor/hidrologia.py`: escurrimiento por Curva Número (SCS-CN) a partir de la lluvia,
+  el grupo hidrológico y el uso de suelo; tablas de CN por condición, infiltración
+  F = P − Q, método racional y Kirpich. Pruebas en `tests/hidrologia/`.
+- `motor/unidades.py`: conversiones entre mm, m, ha, m² y mm/h, con validadores.
+- App `suelos` (RF-03): tipo, textura, grupo hidrológico, infiltración, permeabilidad,
   cultivo, cobertura, condición de la superficie y prácticas agrícolas; formularios,
   vistas en `/suelos/` e historial con `django-simple-history` (RF-03.10).
 
 ## Tecnología
 
-Python 3.12, Django 5.2 y SQLite en desarrollo. Las pruebas usan pytest y el estilo
-se revisa con ruff. La interfaz usa Bootstrap 5.
+Python 3.12, Django 5.2 y SQLite en desarrollo. El historial de cambios usa
+django-simple-history. Los cálculos geográficos usan pyproj y
+shapely, y las descargas, requests. Las pruebas usan pytest y el estilo se revisa con
+ruff. La interfaz usa Bootstrap 5, y los mapas, Leaflet con Leaflet-Geoman para dibujar.
+Los mapas necesitan internet para cargar Leaflet y los mosaicos de OpenStreetMap.
 
 ## Puesta en marcha
 
 Necesitas Python 3.12 y Git. En Windows (PowerShell):
 
 ```powershell
-git clone URL_DEL_REPOSITORIO
-cd NOMBRE_DE_LA_CARPETA
+git clone https://github.com/HectorCruz2007/RainWash.git
+cd RainWash
 py -3.12 -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
@@ -47,6 +66,9 @@ python manage.py runserver
 ```
 
 Después abre <http://127.0.0.1:8000/> e inicia sesión con el usuario que creaste.
+
+Cuando alguien agrega dependencias o migraciones, al bajar los cambios corre otra vez
+`pip install -r requirements.txt` y `python manage.py migrate`.
 
 - Si PowerShell no deja activar el entorno, corre una vez
   `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
@@ -109,12 +131,15 @@ La estructura completa está en `tree.txt`. Cada carpeta tiene un responsable:
 | Carpeta | Responsable | Contenido |
 | --- | --- | --- |
 | `config/` | A | Configuración y rutas principales |
-| `apps/comun/` | A | Piezas de modelo compartidas (`ProcedenciaMixin`) |
+| `apps/comun/` | A | Piezas compartidas: `ProcedenciaMixin` y `BootstrapMixin` para formularios |
 | `apps/cuentas/` | A | Usuarios, roles e inicio de sesión (RF-11) |
-| `apps/parcelas/` | A | Parcelas agrícolas (RF-01) |
+| `apps/parcelas/` | A | Parcelas y puntos de elevación sobre el mapa (RF-01) |
 | `apps/suelos/` | C | Suelos, cultivo y cobertura (RF-03) |
 | `motor/` | A, B y C | Cálculo en Python puro, un módulo por responsable |
-| `templates/` | A | Plantilla base y páginas generales |
+| `motor/geodesia.py` | A | Validación de ubicaciones y superficie por el teorema de Green |
+| `motor/fuentes/` | A, B y C | Conectores a fuentes externas; `base.py` (A) es el cliente común |
+| `templates/` | A | Plantilla base, `base_mapa.html` y componentes reutilizables |
+| `static/js/` | A | `mapa_base.js` (mapa común) y `parcelas.js` |
 | `scripts/` | A | Utilidades para `tree.txt` y para los videos |
 | `tests/` | Todos | Una carpeta por módulo; cada quien escribe las suyas |
 

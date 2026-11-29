@@ -13,8 +13,9 @@
       Esta plataforma estima por dónde corre el agua de lluvia en una parcela,
       cuánta escurre y dónde se acumula.
     </p>
+    <a class="btn btn-success" href="{% url 'parcelas:lista' %}">Ver mis parcelas</a>
     {% if user.is_staff %}
-    <a class="btn btn-success" href="{% url 'admin:index' %}">Administrar usuarios y parcelas</a>
+    <a class="btn btn-outline-success" href="{% url 'admin:index' %}">Administrar usuarios y parcelas</a>
     {% endif %}
   </div>
 </div>
