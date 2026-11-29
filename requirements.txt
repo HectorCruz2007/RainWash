@@ -3,7 +3,10 @@
 
 # --- Ejecución ---
 Django==5.2.19
+pyproj==3.8.0
 python-dotenv==1.2.4
+requests==2.34.2
+shapely==2.2.0
 
 # --- Desarrollo y CI ---
 pytest==9.2.0

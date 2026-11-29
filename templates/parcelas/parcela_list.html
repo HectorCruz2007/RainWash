@@ -1,0 +1,58 @@
+{% extends "base_mapa.html" %}
+{% load static %}
+
+{% block titulo %}Parcelas{% endblock %}
+
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Parcelas</h1>
+  <a class="btn btn-success" href="{% url 'parcelas:crear' %}">Registrar parcela</a>
+</div>
+
+{% if parcelas %}
+<div id="mapa" class="rounded border mb-4" style="height: 380px"></div>
+
+<div class="table-responsive">
+  <table class="table table-hover align-middle bg-white border">
+    <thead>
+      <tr>
+        <th>Nombre</th>
+        {% if muestra_propietario %}<th>Propietario</th>{% endif %}
+        <th class="text-end">Superficie declarada (ha)</th>
+        <th class="text-end">Superficie calculada (ha)</th>
+        <th class="text-end">Puntos</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for parcela in parcelas %}
+      <tr>
+        <td><a href="{{ parcela.get_absolute_url }}">{{ parcela.nombre }}</a></td>
+        {% if muestra_propietario %}<td>{{ parcela.propietario }}</td>{% endif %}
+        <td class="text-end">{{ parcela.superficie_declarada_ha|floatformat:2|default:"—" }}</td>
+        <td class="text-end">
+          {% if parcela.superficie_calculada_ha is None %}
+          <span class="text-secondary">Sin polígono</span>
+          {% else %}
+          {{ parcela.superficie_calculada_ha|floatformat:2 }}
+          {% endif %}
+        </td>
+        <td class="text-end">{{ parcela.numero_puntos }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{{ mapa|json_script:"datos-mapa" }}
+{% else %}
+<div class="alert alert-info">
+  Todavía no hay parcelas. Registra la primera y dibuja su polígono en el mapa.
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts_mapa %}
+{% if parcelas %}
+<script src="{% static 'js/parcelas.js' %}"></script>
+<script>ParcelasMapa.lista("mapa", "datos-mapa");</script>
+{% endif %}
+{% endblock %}

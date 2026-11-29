@@ -7,6 +7,7 @@
 │   ├── comun/
 │   │   ├── __init__.py
 │   │   ├── apps.py
+│   │   ├── forms.py
 │   │   └── models.py
 │   ├── cuentas/
 │   │   ├── migrations/
@@ -20,11 +21,15 @@
 │   ├── parcelas/
 │   │   ├── migrations/
 │   │   │   ├── 0001_initial.py
+│   │   │   ├── 0002_punto.py
 │   │   │   └── __init__.py
 │   │   ├── __init__.py
 │   │   ├── admin.py
 │   │   ├── apps.py
-│   │   └── models.py
+│   │   ├── forms.py
+│   │   ├── models.py
+│   │   ├── urls.py
+│   │   └── views.py
 │   └── __init__.py
 ├── config/
 │   ├── __init__.py
@@ -32,23 +37,47 @@
 │   ├── urls.py
 │   └── wsgi.py
 ├── motor/
-│   └── __init__.py
+│   ├── fuentes/
+│   │   ├── __init__.py
+│   │   └── base.py
+│   ├── __init__.py
+│   └── geodesia.py
 ├── scripts/
 │   ├── __init__.py
 │   ├── actualizar_tree.py
 │   └── videos_pendientes.py
+├── static/
+│   └── js/
+│       ├── mapa_base.js
+│       └── parcelas.js
 ├── templates/
+│   ├── componentes/
+│   │   ├── campo.html
+│   │   └── confirmar_borrado.html
+│   ├── parcelas/
+│   │   ├── _form_punto.html
+│   │   ├── _mapa_puntos.html
+│   │   ├── parcela_detail.html
+│   │   ├── parcela_form.html
+│   │   ├── parcela_list.html
+│   │   └── punto_form.html
 │   ├── registration/
 │   │   └── login.html
 │   ├── base.html
+│   ├── base_mapa.html
 │   └── inicio.html
 ├── tests/
 │   ├── comun/
 │   │   └── test_procedencia.py
 │   ├── cuentas/
 │   │   └── test_cuentas.py
+│   ├── motor/
+│   │   ├── test_fuentes_base.py
+│   │   └── test_geodesia.py
 │   ├── parcelas/
-│   │   └── test_parcela.py
+│   │   ├── test_parcela.py
+│   │   ├── test_punto.py
+│   │   └── test_vistas.py
 │   └── scripts/
 │       ├── test_actualizar_tree.py
 │       └── test_videos_pendientes.py

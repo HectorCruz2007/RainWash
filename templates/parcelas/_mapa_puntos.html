@@ -1,0 +1,12 @@
+{% comment %}
+Mapa con el polígono de la parcela y sus puntos. Un clic en el mapa copia la posición al
+formulario de punto de la misma página. Necesita "mapa" en el contexto (datos_mapa_puntos).
+{% endcomment %}
+<div id="mapa" class="rounded border" style="height: 460px"></div>
+<div class="small text-secondary mt-1">
+  <span class="badge rounded-pill text-bg-success">&nbsp;</span> dentro de la parcela
+  <span class="badge rounded-pill text-bg-warning ms-2">&nbsp;</span> fuera de la parcela
+  <span class="badge rounded-pill text-bg-secondary ms-2">&nbsp;</span> la parcela aún no tiene polígono
+  · Haz clic en el mapa para tomar la latitud y la longitud.
+</div>
+{{ mapa|json_script:"datos-mapa" }}

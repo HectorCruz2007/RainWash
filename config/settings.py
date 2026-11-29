@@ -98,6 +98,12 @@ USE_TZ = True
 
 # --- Archivos estáticos y mensajes ---
 STATIC_URL = "static/"
+STATICFILES_DIRS = [BASE_DIR / "static"]
+
+# --- Fuentes de datos externas ---
+# Carpeta donde motor.fuentes guarda las descargas, para no repetirlas y para que la demo
+# funcione sin internet. Está en .gitignore.
+DATOS_CACHE_DIR = BASE_DIR / "datos_cache"
 
 # Django llama "error" a lo que Bootstrap llama "danger".
 MESSAGE_TAGS = {niveles_mensaje.ERROR: "danger"}

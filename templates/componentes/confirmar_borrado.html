@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% comment %}
+Confirmación para cualquier DeleteView. La vista pone en el contexto url_cancelar
+y, si quiere, un aviso con lo que también se borrará.
+{% endcomment %}
+
+{% block titulo %}Confirmar borrado{% endblock %}
+
+{% block contenido %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+    <div class="card border-danger">
+      <div class="card-body">
+        <h1 class="h4">¿Borrar «{{ object }}»?</h1>
+        <p class="mb-1">Esta acción no se puede deshacer.</p>
+        {% if aviso %}<p class="text-danger">{{ aviso }}</p>{% endif %}
+        <form method="post" class="d-flex gap-2 mt-3">
+          {% csrf_token %}
+          <button class="btn btn-danger" type="submit">Sí, borrar</button>
+          <a class="btn btn-outline-secondary" href="{{ url_cancelar }}">Cancelar</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base_mapa.html" %}
+{% load static %}
+
+{% block titulo %}{% if object %}Editar parcela{% else %}Registrar parcela{% endif %}{% endblock %}
+
+{% block estilos_mapa %}
+<link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@geoman-io/leaflet-geoman-free@2.20.8/dist/leaflet-geoman.css">
+{% endblock %}
+
+{% block contenido %}
+<h1 class="h3 mb-3">{% if object %}Editar «{{ object }}»{% else %}Registrar parcela{% endif %}</h1>
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% for error in form.non_field_errors %}
+  <div class="alert alert-danger">{{ error }}</div>
+  {% endfor %}
+
+  <div class="row g-4">
+    <div class="col-lg-4">
+      {% include "componentes/campo.html" with campo=form.nombre %}
+      {% include "componentes/campo.html" with campo=form.descripcion %}
+      {% include "componentes/campo.html" with campo=form.superficie_declarada_ha %}
+      {% if object.superficie_calculada_ha is not None %}
+      <p class="small text-secondary">
+        Superficie calculada del polígono guardado:
+        <strong>{{ object.superficie_calculada_ha|floatformat:2 }} ha</strong>.
+        Se vuelve a calcular al guardar.
+      </p>
+      {% endif %}
+      <div class="d-flex gap-2">
+        <button class="btn btn-success" type="submit">Guardar</button>
+        <a class="btn btn-outline-secondary"
+           href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'parcelas:lista' %}{% endif %}">
+          Cancelar
+        </a>
+      </div>
+    </div>
+
+    <div class="col-lg-8">
+      <p class="form-label mb-1">Polígono de la parcela</p>
+      <div id="mapa" class="rounded border" style="height: 480px"></div>
+      {{ form.geometria }}
+      {% for error in form.geometria.errors %}
+      <div class="text-danger small mt-1">{{ error }}</div>
+      {% endfor %}
+      <div class="form-text">
+        Elige el polígono o el rectángulo en la barra del mapa y haz clic en cada esquina del
+        terreno; para cerrar, haz clic en el primer vértice. Con el lápiz puedes mover vértices.
+        Una parcela tiene un solo polígono: si dibujas otro, reemplaza al anterior.
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts_mapa %}
+<script src="https://cdn.jsdelivr.net/npm/@geoman-io/leaflet-geoman-free@2.20.8/dist/leaflet-geoman.js"></script>
+<script src="{% static 'js/parcelas.js' %}"></script>
+<script>ParcelasMapa.dibujo("mapa", "{{ form.geometria.id_for_label }}");</script>
+{% endblock %}
