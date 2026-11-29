@@ -16,6 +16,14 @@ Esqueleto del proyecto (Día 1 del plan):
 - `ProcedenciaMixin`: campos comunes para saber de dónde salió un dato y si es una
   medición o una estimación.
 - CI en GitHub Actions y scripts de apoyo para `tree.txt` y para los videos.
+- `motor/hidrologia.py` (C): estima el escurrimiento por Curva Número a partir de la
+  lluvia, el grupo hidrológico de suelo y el uso de suelo, con pruebas en `tests/hidrologia/`.
+- `motor/unidades.py` (C): conversiones entre mm, m, ha, m² y mm/h, con validadores.
+- `motor/hidrologia.py` (C): método racional, Kirpich, tablas de CN por condición e
+  infiltración F = P − Q.
+- App `suelos` (C, RF-03): tipo, textura, grupo hidrológico, infiltración, permeabilidad,
+  cultivo, cobertura, condición de la superficie y prácticas agrícolas; formularios,
+  vistas en `/suelos/` e historial con `django-simple-history` (RF-03.10).
 
 ## Tecnología
 
@@ -104,6 +112,7 @@ La estructura completa está en `tree.txt`. Cada carpeta tiene un responsable:
 | `apps/comun/` | A | Piezas de modelo compartidas (`ProcedenciaMixin`) |
 | `apps/cuentas/` | A | Usuarios, roles e inicio de sesión (RF-11) |
 | `apps/parcelas/` | A | Parcelas agrícolas (RF-01) |
+| `apps/suelos/` | C | Suelos, cultivo y cobertura (RF-03) |
 | `motor/` | A, B y C | Cálculo en Python puro, un módulo por responsable |
 | `templates/` | A | Plantilla base y páginas generales |
 | `scripts/` | A | Utilidades para `tree.txt` y para los videos |
