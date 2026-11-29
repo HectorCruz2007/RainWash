@@ -30,6 +30,22 @@
 │   │   ├── models.py
 │   │   ├── urls.py
 │   │   └── views.py
+│   ├── suelos/
+│   │   ├── migrations/
+│   │   │   ├── 0001_initial.py
+│   │   │   └── __init__.py
+│   │   ├── templates/
+│   │   │   └── suelos/
+│   │   │       ├── detalle.html
+│   │   │       ├── formulario.html
+│   │   │       └── lista.html
+│   │   ├── __init__.py
+│   │   ├── admin.py
+│   │   ├── apps.py
+│   │   ├── forms.py
+│   │   ├── models.py
+│   │   ├── urls.py
+│   │   └── views.py
 │   └── __init__.py
 ├── config/
 │   ├── __init__.py
@@ -41,7 +57,9 @@
 │   │   ├── __init__.py
 │   │   └── base.py
 │   ├── __init__.py
-│   └── geodesia.py
+│   ├── geodesia.py
+│   ├── hidrologia.py
+│   └── unidades.py
 ├── scripts/
 │   ├── __init__.py
 │   ├── actualizar_tree.py
@@ -71,6 +89,8 @@
 │   │   └── test_procedencia.py
 │   ├── cuentas/
 │   │   └── test_cuentas.py
+│   ├── hidrologia/
+│   │   └── test_hidrologia.py
 │   ├── motor/
 │   │   ├── test_fuentes_base.py
 │   │   └── test_geodesia.py
@@ -78,9 +98,13 @@
 │   │   ├── test_parcela.py
 │   │   ├── test_punto.py
 │   │   └── test_vistas.py
-│   └── scripts/
-│       ├── test_actualizar_tree.py
-│       └── test_videos_pendientes.py
+│   ├── scripts/
+│   │   ├── test_actualizar_tree.py
+│   │   └── test_videos_pendientes.py
+│   ├── suelos/
+│   │   └── test_suelos.py
+│   └── unidades/
+│       └── test_unidades.py
 ├── .env.example
 ├── .gitattributes
 ├── .gitignore

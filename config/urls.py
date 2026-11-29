@@ -9,5 +9,6 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("cuentas/", include("apps.cuentas.urls")),
     path("parcelas/", include("apps.parcelas.urls")),
+    path("suelos/", include("apps.suelos.urls")),
     path("", login_required(TemplateView.as_view(template_name="inicio.html")), name="inicio"),
 ]

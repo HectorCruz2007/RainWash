@@ -31,9 +31,20 @@ cuánta escurre y dónde se acumula o erosiona.
 - `motor/fuentes/base.py`: cliente HTTP para las fuentes externas, con tiempo límite,
   reintentos, intervalo mínimo entre consultas y caché en `datos_cache/`.
 
+**Días 1 y 2 (C):** hidrología y suelos.
+
+- `motor/hidrologia.py`: escurrimiento por Curva Número (SCS-CN) a partir de la lluvia,
+  el grupo hidrológico y el uso de suelo; tablas de CN por condición, infiltración
+  F = P − Q, método racional y Kirpich. Pruebas en `tests/hidrologia/`.
+- `motor/unidades.py`: conversiones entre mm, m, ha, m² y mm/h, con validadores.
+- App `suelos` (RF-03): tipo, textura, grupo hidrológico, infiltración, permeabilidad,
+  cultivo, cobertura, condición de la superficie y prácticas agrícolas; formularios,
+  vistas en `/suelos/` e historial con `django-simple-history` (RF-03.10).
+
 ## Tecnología
 
-Python 3.12, Django 5.2 y SQLite en desarrollo. Los cálculos geográficos usan pyproj y
+Python 3.12, Django 5.2 y SQLite en desarrollo. El historial de cambios usa
+django-simple-history. Los cálculos geográficos usan pyproj y
 shapely, y las descargas, requests. Las pruebas usan pytest y el estilo se revisa con
 ruff. La interfaz usa Bootstrap 5, y los mapas, Leaflet con Leaflet-Geoman para dibujar.
 Los mapas necesitan internet para cargar Leaflet y los mosaicos de OpenStreetMap.
@@ -123,6 +134,7 @@ La estructura completa está en `tree.txt`. Cada carpeta tiene un responsable:
 | `apps/comun/` | A | Piezas compartidas: `ProcedenciaMixin` y `BootstrapMixin` para formularios |
 | `apps/cuentas/` | A | Usuarios, roles e inicio de sesión (RF-11) |
 | `apps/parcelas/` | A | Parcelas y puntos de elevación sobre el mapa (RF-01) |
+| `apps/suelos/` | C | Suelos, cultivo y cobertura (RF-03) |
 | `motor/` | A, B y C | Cálculo en Python puro, un módulo por responsable |
 | `motor/geodesia.py` | A | Validación de ubicaciones y superficie por el teorema de Green |
 | `motor/fuentes/` | A, B y C | Conectores a fuentes externas; `base.py` (A) es el cliente común |
