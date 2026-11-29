@@ -1,0 +1,39 @@
+from django import forms
+
+from apps.comun.models import Origen
+
+from .models import Suelo
+
+
+class SueloForm(forms.ModelForm):
+    """Formulario de caracterización del suelo, con procedencia obligatoria si es externa."""
+
+    class Meta:
+        model = Suelo
+        fields = (
+            "parcela",
+            "tipo",
+            "textura",
+            "grupo_hidrologico",
+            "infiltracion_mm_h",
+            "permeabilidad",
+            "cultivo",
+            "cobertura",
+            "condicion_superficie",
+            "practica_agricola",
+            "detalle_practicas",
+            "observaciones",
+            "origen",
+            "fuente",
+            "fecha_consulta",
+            "es_estimado",
+        )
+        widgets = {
+            "fecha_consulta": forms.DateTimeInput(attrs={"type": "datetime-local"}),
+        }
+
+    def clean(self):
+        limpios = super().clean()
+        if limpios.get("origen") == Origen.EXTERNA and not limpios.get("fuente"):
+            self.add_error("fuente", "Indica la fuente cuando el dato viene de una fuente externa.")
+        return limpios
