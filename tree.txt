@@ -32,7 +32,9 @@
 │   ├── urls.py
 │   └── wsgi.py
 ├── motor/
-│   └── __init__.py
+│   ├── __init__.py
+│   ├── grid.py
+│   └── sinteticos.py
 ├── scripts/
 │   ├── __init__.py
 │   ├── actualizar_tree.py
@@ -47,6 +49,9 @@
 │   │   └── test_procedencia.py
 │   ├── cuentas/
 │   │   └── test_cuentas.py
+│   ├── grid/
+│   │   ├── test_grid.py
+│   │   └── test_sinteticos.py
 │   ├── parcelas/
 │   │   └── test_parcela.py
 │   └── scripts/
