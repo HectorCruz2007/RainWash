@@ -40,6 +40,9 @@ cuánta escurre y dónde se acumula o erosiona.
 - App `suelos` (RF-03): tipo, textura, grupo hidrológico, infiltración, permeabilidad,
   cultivo, cobertura, condición de la superficie y prácticas agrícolas; formularios,
   vistas en `/suelos/` e historial con `django-simple-history` (RF-03.10).
+- App `lluvia` (RF-04): estaciones y eventos con precipitación, intensidad, duración
+  e inicio/fin; importación CSV/Excel, filtros por día/mes/año y consulta a Open-Meteo
+  con caché/procedencia; `motor/lluvia.py` calcula hietogramas, P = ∫ i(t) dt y escenarios.
 
 ## Tecnología
 
@@ -133,6 +136,7 @@ La estructura completa está en `tree.txt`. Cada carpeta tiene un responsable:
 | `config/` | A | Configuración y rutas principales |
 | `apps/comun/` | A | Piezas compartidas: `ProcedenciaMixin` y `BootstrapMixin` para formularios |
 | `apps/cuentas/` | A | Usuarios, roles e inicio de sesión (RF-11) |
+| `apps/lluvia/` | C | Estaciones y eventos de lluvia (RF-04) |
 | `apps/parcelas/` | A | Parcelas y puntos de elevación sobre el mapa (RF-01) |
 | `apps/suelos/` | C | Suelos, cultivo y cobertura (RF-03) |
 | `motor/` | A, B y C | Cálculo en Python puro, un módulo por responsable |

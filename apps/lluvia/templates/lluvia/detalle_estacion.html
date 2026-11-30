@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ estacion.nombre }}{% endblock %}
+
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="mb-0">{{ estacion.nombre }}</h1>
+    <div class="text-body-secondary">{{ estacion.parcela|default:"Sin parcela" }}</div>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-success" href="{% url 'lluvia:nuevo_evento' %}?estacion={{ estacion.pk }}">Nuevo evento</a>
+    <a class="btn btn-outline-secondary" href="{% url 'lluvia:importar_eventos' %}?estacion={{ estacion.pk }}">Importar archivo</a>
+    <a class="btn btn-outline-primary" href="{% url 'lluvia:importar_openmeteo' estacion.pk %}">Open-Meteo</a>
+  </div>
+</div>
+
+<dl class="row">
+  <dt class="col-sm-3">Latitud</dt><dd class="col-sm-9">{{ estacion.latitud }}</dd>
+  <dt class="col-sm-3">Longitud</dt><dd class="col-sm-9">{{ estacion.longitud }}</dd>
+  <dt class="col-sm-3">Origen</dt><dd class="col-sm-9">{{ estacion.get_origen_display }}</dd>
+  <dt class="col-sm-3">Fuente</dt><dd class="col-sm-9">{{ estacion.fuente|default:"—" }}</dd>
+</dl>
+
+<h2 class="h4 mt-4">Eventos de lluvia</h2>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-auto"><input class="form-control" name="dia" placeholder="Día" value="{{ filtros.dia }}"></div>
+  <div class="col-auto"><input class="form-control" name="mes" placeholder="Mes" value="{{ filtros.mes }}"></div>
+  <div class="col-auto"><input class="form-control" name="anio" placeholder="Año" value="{{ filtros.anio }}"></div>
+  <div class="col-auto"><button class="btn btn-outline-success" type="submit">Filtrar</button></div>
+</form>
+
+<table class="table table-sm table-striped align-middle">
+  <thead>
+    <tr>
+      <th>Inicio</th><th>Fin</th><th>mm</th><th>mm/h</th><th>Duración (h)</th><th>Dato</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for evento in eventos %}
+    <tr>
+      <td>{{ evento.inicio }}</td>
+      <td>{{ evento.fin }}</td>
+      <td>{{ evento.precipitacion_mm }}</td>
+      <td>{{ evento.intensidad_mm_h }}</td>
+      <td>{{ evento.duracion_horas }}</td>
+      <td>{% if evento.es_estimado %}<span class="badge text-bg-warning">Estimado</span>{% else %}<span class="badge text-bg-success">Medido</span>{% endif %}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">No hay eventos para los filtros seleccionados.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
