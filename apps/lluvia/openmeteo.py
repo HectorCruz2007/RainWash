@@ -1,5 +1,5 @@
 import json
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from django.conf import settings
 from django.db import transaction
@@ -58,11 +58,22 @@ def guardar_eventos_open_meteo(estacion, datos, respuesta):
     ]
     grupos = agrupar_horas_consecutivas(horas_lluvia, separacion_max_horas=1)
 
+    # Para no duplicar eventos si se importa dos veces el mismo periodo.
+    existentes = set(
+        EventoLluvia.objects.filter(estacion=estacion, fuente=respuesta.fuente).values_list(
+            "inicio", "fin"
+        )
+    )
     eventos = []
     for grupo in grupos:
         fechas = [datetime.fromtimestamp(h * 3600, tz=UTC) for h in grupo]
-        inicio_evento = min(fechas)
+        # En Open-Meteo, el valor de cada hora es la lluvia de la hora anterior:
+        # el dato de las 15:00 cubre de 14:00 a 15:00. Por eso el evento empieza
+        # una hora antes de su primera marca de tiempo.
+        inicio_evento = min(fechas) - timedelta(hours=1)
         fin_evento = max(fechas)
+        if (inicio_evento, fin_evento) in existentes:
+            continue
         precipitacion = sum(por_hora.get(fecha, 0.0) for fecha in fechas)
         duracion = float(len(fechas))
         eventos.append(
@@ -76,7 +87,9 @@ def guardar_eventos_open_meteo(estacion, datos, respuesta):
                 origen=Origen.EXTERNA,
                 fuente=respuesta.fuente,
                 fecha_consulta=respuesta.fecha_consulta,
-                es_estimado=False,
+                # El archivo histórico de Open-Meteo es un reanálisis (ERA5): sale de
+                # un modelo que combina observaciones, no de un pluviómetro.
+                es_estimado=True,
             )
         )
 

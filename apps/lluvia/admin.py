@@ -5,7 +5,7 @@ from .models import Estacion, EventoLluvia
 
 @admin.register(Estacion)
 class EstacionAdmin(admin.ModelAdmin):
-    list_display = ("nombre", "parcela", "latitud", "longitud", "origen")
+    list_display = ("nombre", "propietario", "parcela", "latitud", "longitud", "origen")
     list_filter = ("origen", "es_estimado")
     search_fields = ("nombre", "descripcion", "fuente")
 

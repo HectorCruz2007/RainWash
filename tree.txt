@@ -21,6 +21,7 @@
 │   ├── lluvia/
 │   │   ├── migrations/
 │   │   │   ├── 0001_initial.py
+│   │   │   ├── 0002_propietario_de_estacion.py
 │   │   │   └── __init__.py
 │   │   ├── templates/
 │   │   │   └── lluvia/
@@ -54,6 +55,7 @@
 │   ├── suelos/
 │   │   ├── migrations/
 │   │   │   ├── 0001_initial.py
+│   │   │   ├── 0002_superficie_y_condicion_hidrologica.py
 │   │   │   └── __init__.py
 │   │   ├── templates/
 │   │   │   └── suelos/

@@ -1,6 +1,7 @@
 from django import forms
 
 from apps.comun.models import Origen
+from apps.parcelas.models import Parcela
 
 from .models import Suelo
 
@@ -19,7 +20,8 @@ class SueloForm(forms.ModelForm):
             "permeabilidad",
             "cultivo",
             "cobertura",
-            "condicion_superficie",
+            "superficie_predominante",
+            "condicion_hidrologica",
             "practica_agricola",
             "detalle_practicas",
             "observaciones",
@@ -31,6 +33,11 @@ class SueloForm(forms.ModelForm):
         widgets = {
             "fecha_consulta": forms.DateTimeInput(attrs={"type": "datetime-local"}),
         }
+
+    def __init__(self, *args, usuario, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Solo se puede elegir entre las parcelas que el usuario puede ver.
+        self.fields["parcela"].queryset = Parcela.objects.visibles_para(usuario)
 
     def clean(self):
         limpios = super().clean()

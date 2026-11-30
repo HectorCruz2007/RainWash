@@ -21,8 +21,10 @@
   <dt class="col-sm-4">Permeabilidad</dt><dd class="col-sm-8">{{ suelo.get_permeabilidad_display }}</dd>
   <dt class="col-sm-4">Cultivo</dt><dd class="col-sm-8">{{ suelo.cultivo }}</dd>
   <dt class="col-sm-4">Cobertura</dt><dd class="col-sm-8">{{ suelo.get_cobertura_display }}</dd>
-  <dt class="col-sm-4">Condición de la superficie</dt>
-  <dd class="col-sm-8">{{ suelo.get_condicion_superficie_display }}</dd>
+  <dt class="col-sm-4">Superficie predominante</dt>
+  <dd class="col-sm-8">{{ suelo.get_superficie_predominante_display }}</dd>
+  <dt class="col-sm-4">Condición hidrológica</dt>
+  <dd class="col-sm-8">{{ suelo.get_condicion_hidrologica_display }}</dd>
   <dt class="col-sm-4">Práctica agrícola</dt>
   <dd class="col-sm-8">{{ suelo.get_practica_agricola_display }}</dd>
   {% if suelo.detalle_practicas %}

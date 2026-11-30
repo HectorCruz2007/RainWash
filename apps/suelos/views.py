@@ -6,13 +6,27 @@ from .forms import SueloForm
 from .models import Suelo
 
 
-class SueloListView(LoginRequiredMixin, ListView):
+class SuelosVisiblesMixin(LoginRequiredMixin):
+    """Limita las vistas a los suelos de las parcelas que el usuario puede ver."""
+
+    def get_queryset(self):
+        return Suelo.objects.visibles_para(self.request.user).select_related("parcela")
+
+
+class FormularioSueloMixin(SuelosVisiblesMixin):
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["usuario"] = self.request.user
+        return kwargs
+
+
+class SueloListView(SuelosVisiblesMixin, ListView):
     model = Suelo
     template_name = "suelos/lista.html"
     context_object_name = "suelos"
 
 
-class SueloDetailView(LoginRequiredMixin, DetailView):
+class SueloDetailView(SuelosVisiblesMixin, DetailView):
     model = Suelo
     template_name = "suelos/detalle.html"
 
@@ -22,14 +36,14 @@ class SueloDetailView(LoginRequiredMixin, DetailView):
         return contexto
 
 
-class SueloCreateView(LoginRequiredMixin, CreateView):
+class SueloCreateView(FormularioSueloMixin, CreateView):
     model = Suelo
     form_class = SueloForm
     template_name = "suelos/formulario.html"
     success_url = reverse_lazy("suelos:lista")
 
 
-class SueloUpdateView(LoginRequiredMixin, UpdateView):
+class SueloUpdateView(FormularioSueloMixin, UpdateView):
     model = Suelo
     form_class = SueloForm
     template_name = "suelos/formulario.html"

@@ -13,22 +13,48 @@ from .models import Estacion, EventoLluvia
 from .openmeteo import importar_open_meteo
 
 
-class EstacionListView(LoginRequiredMixin, ListView):
+class EstacionesVisiblesMixin(LoginRequiredMixin):
+    """Limita las vistas a las estaciones que el usuario puede ver."""
+
+    def estaciones_visibles(self):
+        return Estacion.objects.visibles_para(self.request.user)
+
+
+class UsuarioEnFormularioMixin:
+    """Pasa el usuario al formulario para que limite sus opciones."""
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["usuario"] = self.request.user
+        return kwargs
+
+
+class EstacionListView(EstacionesVisiblesMixin, ListView):
     model = Estacion
     template_name = "lluvia/lista_estaciones.html"
     context_object_name = "estaciones"
 
+    def get_queryset(self):
+        return self.estaciones_visibles()
 
-class EstacionCreateView(LoginRequiredMixin, CreateView):
+
+class EstacionCreateView(UsuarioEnFormularioMixin, LoginRequiredMixin, CreateView):
     model = Estacion
     form_class = EstacionForm
     template_name = "lluvia/formulario_estacion.html"
     success_url = reverse_lazy("lluvia:estaciones")
 
+    def form_valid(self, form):
+        form.instance.propietario = self.request.user
+        return super().form_valid(form)
 
-class EstacionDetailView(LoginRequiredMixin, DetailView):
+
+class EstacionDetailView(EstacionesVisiblesMixin, DetailView):
     model = Estacion
     template_name = "lluvia/detalle_estacion.html"
+
+    def get_queryset(self):
+        return self.estaciones_visibles()
 
     def get_context_data(self, **contexto):
         contexto = super().get_context_data(**contexto)
@@ -47,7 +73,7 @@ class EstacionDetailView(LoginRequiredMixin, DetailView):
         return contexto
 
 
-class EventoCreateView(LoginRequiredMixin, CreateView):
+class EventoCreateView(UsuarioEnFormularioMixin, LoginRequiredMixin, CreateView):
     model = EventoLluvia
     form_class = EventoLluviaForm
     template_name = "lluvia/formulario_evento.html"
@@ -71,10 +97,11 @@ class ImportarEventosView(LoginRequiredMixin, View):
         estacion = request.GET.get("estacion")
         if estacion:
             inicial["estacion"] = estacion
-        return render(request, self.template_name, {"form": ImportarEventosForm(initial=inicial)})
+        formulario = ImportarEventosForm(initial=inicial, usuario=request.user)
+        return render(request, self.template_name, {"form": formulario})
 
     def post(self, request):
-        form = ImportarEventosForm(request.POST, request.FILES)
+        form = ImportarEventosForm(request.POST, request.FILES, usuario=request.user)
         if form.is_valid():
             estacion = form.cleaned_data["estacion"]
             try:
@@ -87,15 +114,15 @@ class ImportarEventosView(LoginRequiredMixin, View):
         return render(request, self.template_name, {"form": form})
 
 
-class ImportarOpenMeteoView(LoginRequiredMixin, View):
+class ImportarOpenMeteoView(EstacionesVisiblesMixin, View):
     template_name = "lluvia/importar_openmeteo.html"
 
     def get(self, request, pk):
-        estacion = get_object_or_404(Estacion, pk=pk)
+        estacion = get_object_or_404(self.estaciones_visibles(), pk=pk)
         return render(request, self.template_name, {"estacion": estacion})
 
     def post(self, request, pk):
-        estacion = get_object_or_404(Estacion, pk=pk)
+        estacion = get_object_or_404(self.estaciones_visibles(), pk=pk)
         try:
             inicio = datetime.strptime(request.POST["inicio"], "%Y-%m-%d").date()
             fin = datetime.strptime(request.POST["fin"], "%Y-%m-%d").date()

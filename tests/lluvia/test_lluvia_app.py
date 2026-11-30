@@ -121,3 +121,80 @@ def test_importar_open_meteo_agrupa_horas_consecutivas(estacion):
     assert primero.duracion_horas == pytest.approx(2.0)
     assert segundo.precipitacion_mm == pytest.approx(3.5)
     assert primero.origen == Origen.EXTERNA
+
+
+def respuesta_open_meteo():
+    return Respuesta(
+        contenido=b"{}",
+        fuente="Open-Meteo",
+        url="https://archive-api.open-meteo.com/v1/archive",
+        fecha_consulta=datetime(2026, 6, 2, tzinfo=UTC),
+        desde_cache=True,
+    )
+
+
+DOS_HORAS_DE_LLUVIA = {
+    "hourly": {
+        "time": ["2026-06-01T14:00", "2026-06-01T15:00", "2026-06-01T16:00"],
+        "precipitation": [0.0, 2.0, 4.0],
+    }
+}
+
+
+def test_open_meteo_es_estimado_porque_es_reanalisis(estacion):
+    evento = guardar_eventos_open_meteo(estacion, DOS_HORAS_DE_LLUVIA, respuesta_open_meteo())[0]
+    assert evento.es_estimado is True
+
+
+def test_open_meteo_el_evento_empieza_una_hora_antes_del_primer_dato(estacion):
+    # El dato de las 15:00 es la lluvia de 14:00 a 15:00.
+    evento = guardar_eventos_open_meteo(estacion, DOS_HORAS_DE_LLUVIA, respuesta_open_meteo())[0]
+    assert evento.inicio == datetime(2026, 6, 1, 14, tzinfo=UTC)
+    assert evento.fin == datetime(2026, 6, 1, 16, tzinfo=UTC)
+    assert (evento.fin - evento.inicio).total_seconds() / 3600 == evento.duracion_horas == 2
+
+
+def test_open_meteo_no_duplica_si_se_importa_dos_veces(estacion):
+    guardar_eventos_open_meteo(estacion, DOS_HORAS_DE_LLUVIA, respuesta_open_meteo())
+    repetidos = guardar_eventos_open_meteo(estacion, DOS_HORAS_DE_LLUVIA, respuesta_open_meteo())
+    assert repetidos == []
+    assert EventoLluvia.objects.filter(estacion=estacion).count() == 1
+
+
+# --- Visibilidad ---
+
+
+def test_cada_usuario_ve_solo_sus_estaciones(client, django_user_model, estacion):
+    intruso = django_user_model.objects.create_user("intruso")
+    client.force_login(intruso)
+    assert list(client.get(reverse("lluvia:estaciones")).context["estaciones"]) == []
+    detalle = reverse("lluvia:detalle_estacion", args=[estacion.pk])
+    assert client.get(detalle).status_code == 404
+    importar = reverse("lluvia:importar_openmeteo", args=[estacion.pk])
+    assert client.get(importar).status_code == 404
+
+
+def test_no_se_registran_eventos_en_estaciones_ajenas(client, django_user_model, estacion):
+    client.force_login(django_user_model.objects.create_user("intruso"))
+    respuesta = client.post(reverse("lluvia:nuevo_evento"), {
+        "estacion": estacion.pk, "inicio": "2026-06-01T10:00", "fin": "2026-06-01T11:00",
+        "precipitacion_mm": "12", "intensidad_mm_h": "12", "duracion_horas": "1",
+        "origen": Origen.MANUAL,
+    })
+    assert "estacion" in respuesta.context["form"].errors
+    assert not EventoLluvia.objects.exists()
+
+
+def test_la_estacion_nueva_queda_de_quien_la_crea(client, usuario):
+    client.force_login(usuario)
+    client.post(reverse("lluvia:nueva_estacion"), {
+        "nombre": "Regional", "latitud": "19.4", "longitud": "-99.1", "origen": Origen.MANUAL,
+    })
+    estacion = Estacion.objects.get(nombre="Regional")
+    assert estacion.propietario == usuario
+    assert list(Estacion.objects.visibles_para(usuario)) == [estacion]
+
+
+def test_el_administrador_ve_todas_las_estaciones(django_user_model, estacion):
+    jefa = django_user_model.objects.create_superuser("jefa", password="clave-de-prueba-123")
+    assert list(Estacion.objects.visibles_para(jefa)) == [estacion]

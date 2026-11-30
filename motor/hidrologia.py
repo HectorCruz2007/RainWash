@@ -7,10 +7,17 @@ m³/s y el tiempo de concentración en minutos.
 
 import math
 
+# Coberturas cuya CN no depende de la condición hidrológica. Valores del manual TR-55
+# del USDA (1986), condición de humedad antecedente II, para los grupos A, B, C y D.
+CN_SUELO_DESNUDO = {"A": 77, "B": 86, "C": 91, "D": 94}  # barbecho, suelo desnudo
+CN_URBANO = {"A": 98, "B": 98, "C": 98, "D": 98}  # superficies impermeables: caminos, techos
+CN_SIN_CONDICION = {"desnudo": CN_SUELO_DESNUDO, "urbano": CN_URBANO}
+
 CN_NORMAL = {
     "cultivo": {"A": 72, "B": 81, "C": 88, "D": 91},
     "pastizal": {"A": 68, "B": 79, "C": 86, "D": 89},
     "bosque": {"A": 57, "B": 73, "C": 82, "D": 86},
+    **CN_SIN_CONDICION,
 }
 
 CN_POR_CONDICION = {
@@ -18,14 +25,19 @@ CN_POR_CONDICION = {
         "cultivo": {"A": 67, "B": 78, "C": 85, "D": 89},
         "pastizal": {"A": 39, "B": 61, "C": 74, "D": 80},
         "bosque": {"A": 30, "B": 55, "C": 70, "D": 77},
+        **CN_SIN_CONDICION,
     },
     "normal": CN_NORMAL,
     "mala": {
         "cultivo": {"A": 76, "B": 85, "C": 91, "D": 94},
         "pastizal": {"A": 76, "B": 86, "C": 92, "D": 94},
         "bosque": {"A": 66, "B": 80, "C": 88, "D": 92},
+        **CN_SIN_CONDICION,
     },
 }
+
+# La app de suelos llama "regular" a la condición intermedia (en TR-55, "fair").
+SINONIMOS_CONDICION = {"regular": "normal"}
 
 CONSTANTE_MM = 254.0
 FRACCION_RETRACCION = 0.2
@@ -36,6 +48,7 @@ def curva_numero(grupo_suelo, uso_suelo="cultivo", condicion="normal"):
     grupo = str(grupo_suelo).strip().upper()
     uso = str(uso_suelo).strip().lower()
     estado = str(condicion).strip().lower()
+    estado = SINONIMOS_CONDICION.get(estado, estado)
     if estado not in CN_POR_CONDICION:
         raise ValueError(f"Condición desconocida: {condicion!r}.")
     if uso not in CN_POR_CONDICION[estado]:

@@ -5,7 +5,8 @@ from django.urls import reverse
 from apps.comun.models import Origen
 from apps.parcelas.models import Parcela
 from apps.suelos.forms import SueloForm
-from apps.suelos.models import Suelo
+from apps.suelos.models import Cobertura, CondicionHidrologica, GrupoHidrologico, Suelo
+from motor.hidrologia import curva_numero
 
 pytestmark = pytest.mark.django_db
 
@@ -17,7 +18,8 @@ DATOS_SUELO = {
     "permeabilidad": "moderada",
     "cultivo": "maíz",
     "cobertura": "cultivo",
-    "condicion_superficie": "regular",
+    "superficie_predominante": "vegetacion",
+    "condicion_hidrologica": "regular",
     "practica_agricola": "terrazas",
 }
 
@@ -59,7 +61,7 @@ def test_infiltracion_negativa_no_valida(parcela):
 
 
 def test_formulario_guarda_un_suelo(parcela):
-    formulario = SueloForm(data=datos_formulario(parcela))
+    formulario = SueloForm(data=datos_formulario(parcela), usuario=parcela.propietario)
     assert formulario.is_valid(), formulario.errors
     guardado = formulario.save()
     assert guardado.textura == "franca"
@@ -67,7 +69,10 @@ def test_formulario_guarda_un_suelo(parcela):
 
 
 def test_formulario_exige_fuente_cuando_el_origen_es_externo(parcela):
-    formulario = SueloForm(data=datos_formulario(parcela, origen=Origen.EXTERNA, fuente=""))
+    formulario = SueloForm(
+        data=datos_formulario(parcela, origen=Origen.EXTERNA, fuente=""),
+        usuario=parcela.propietario,
+    )
     assert not formulario.is_valid()
     assert "fuente" in formulario.errors
 
@@ -94,3 +99,35 @@ def test_crear_suelo_desde_la_interfaz(client, parcela):
     respuesta = client.post(reverse("suelos:nuevo"), datos_formulario(parcela))
     assert respuesta.status_code == 302
     assert Suelo.objects.filter(parcela=parcela).count() == 1
+
+
+# --- Correcciones: Curva Número, visibilidad y RF-03.7 ---
+
+
+@pytest.mark.parametrize("grupo", GrupoHidrologico.values)
+@pytest.mark.parametrize("cobertura", Cobertura.values)
+@pytest.mark.parametrize("condicion", CondicionHidrologica.values)
+def test_toda_opcion_del_formulario_tiene_curva_numero(grupo, cobertura, condicion):
+    assert 0 < curva_numero(grupo, cobertura, condicion) <= 100
+
+
+def test_el_suelo_registra_superficie_y_condicion_hidrologica_por_separado(suelo):
+    assert suelo.get_superficie_predominante_display() == "Vegetación"
+    assert suelo.get_condicion_hidrologica_display() == "Regular"
+
+
+def test_cada_usuario_ve_solo_los_suelos_de_sus_parcelas(client, django_user_model, suelo):
+    intruso = django_user_model.objects.create_user("intruso")
+    client.force_login(intruso)
+    assert list(client.get(reverse("suelos:lista")).context["suelos"]) == []
+    assert client.get(reverse("suelos:detalle", args=[suelo.pk])).status_code == 404
+    assert client.get(reverse("suelos:editar", args=[suelo.pk])).status_code == 404
+
+
+def test_el_formulario_solo_ofrece_parcelas_propias(django_user_model, parcela):
+    intruso = django_user_model.objects.create_user("intruso")
+    propia = Parcela.objects.create(nombre="Propia", propietario=intruso)
+    formulario = SueloForm(usuario=intruso)
+    assert list(formulario.fields["parcela"].queryset) == [propia]
+    ajena = SueloForm(data=datos_formulario(parcela), usuario=intruso)
+    assert "parcela" in ajena.errors
