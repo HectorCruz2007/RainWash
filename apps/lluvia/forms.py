@@ -1,6 +1,7 @@
 from django import forms
 
 from apps.comun.models import Origen
+from apps.parcelas.models import Parcela
 
 from .models import Estacion, EventoLluvia
 
@@ -22,6 +23,10 @@ class EstacionForm(forms.ModelForm):
         widgets = {
             "fecha_consulta": forms.DateTimeInput(attrs={"type": "datetime-local"}),
         }
+
+    def __init__(self, *args, usuario, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["parcela"].queryset = Parcela.objects.visibles_para(usuario)
 
     def clean(self):
         limpios = super().clean()
@@ -51,6 +56,10 @@ class EventoLluviaForm(forms.ModelForm):
             "fecha_consulta": forms.DateTimeInput(attrs={"type": "datetime-local"}),
         }
 
+    def __init__(self, *args, usuario, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["estacion"].queryset = Estacion.objects.visibles_para(usuario)
+
     def clean(self):
         limpios = super().clean()
         inicio = limpios.get("inicio")
@@ -63,5 +72,9 @@ class EventoLluviaForm(forms.ModelForm):
 
 
 class ImportarEventosForm(forms.Form):
-    estacion = forms.ModelChoiceField(queryset=Estacion.objects.all())
+    estacion = forms.ModelChoiceField(queryset=Estacion.objects.none())
     archivo = forms.FileField(help_text="Archivo CSV o Excel (.xlsx) con los eventos.")
+
+    def __init__(self, *args, usuario, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["estacion"].queryset = Estacion.objects.visibles_para(usuario)

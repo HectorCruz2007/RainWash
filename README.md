@@ -38,11 +38,22 @@ cuánta escurre y dónde se acumula o erosiona.
   F = P − Q, método racional y Kirpich. Pruebas en `tests/hidrologia/`.
 - `motor/unidades.py`: conversiones entre mm, m, ha, m² y mm/h, con validadores.
 - App `suelos` (RF-03): tipo, textura, grupo hidrológico, infiltración, permeabilidad,
-  cultivo, cobertura, condición de la superficie y prácticas agrícolas; formularios,
+  cultivo, cobertura, superficie predominante (RF-03.7), condición hidrológica y
+  prácticas agrícolas; formularios,
   vistas en `/suelos/` e historial con `django-simple-history` (RF-03.10).
 - App `lluvia` (RF-04): estaciones y eventos con precipitación, intensidad, duración
   e inicio/fin; importación CSV/Excel, filtros por día/mes/año y consulta a Open-Meteo
-  con caché/procedencia; `motor/lluvia.py` calcula hietogramas, P = ∫ i(t) dt y escenarios.
+  con caché/procedencia (se guarda como estimado: es un reanálisis); `motor/lluvia.py` calcula hietogramas, P = ∫ i(t) dt y escenarios.
+
+**Correcciones a suelos y lluvia (A):**
+
+- Cada usuario ve solo los suelos y las estaciones de lluvia que le corresponden; el
+  administrador ve todo. Las estaciones guardan quién las registró.
+- La tabla de Curva Número acepta todas las opciones del formulario de suelos: se agregaron
+  suelo desnudo y urbano con valores del manual TR-55, y "regular" equivale a "normal".
+- Texturas completas: las 12 clases USDA.
+- Open-Meteo: los eventos empiezan una hora antes del primer dato (cada valor es la lluvia
+  de la hora anterior) y no se duplican al importar dos veces el mismo periodo.
 
 ## Tecnología
 

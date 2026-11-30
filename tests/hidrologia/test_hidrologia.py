@@ -117,3 +117,16 @@ def test_kirpich_en_minutos():
 def test_kirpich_valida_longitud_y_pendiente(longitud, pendiente):
     with pytest.raises(ValueError):
         kirpich(longitud, pendiente)
+
+
+def test_regular_es_la_condicion_intermedia():
+    assert curva_numero("B", "cultivo", "regular") == curva_numero("B", "cultivo", "normal")
+
+
+@pytest.mark.parametrize(
+    ("uso", "esperado"), [("desnudo", (77, 86, 91, 94)), ("urbano", (98, 98, 98, 98))]
+)
+@pytest.mark.parametrize("condicion", ["buena", "normal", "mala"])
+def test_suelo_desnudo_y_urbano_segun_tr55(uso, esperado, condicion):
+    obtenido = tuple(curva_numero(grupo, uso, condicion) for grupo in "ABCD")
+    assert obtenido == esperado

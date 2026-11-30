@@ -7,7 +7,6 @@ from django.db import models
 from django.urls import reverse
 
 from apps.comun.models import ProcedenciaMixin
-from apps.cuentas.models import Rol
 from motor import geodesia
 
 
@@ -27,7 +26,7 @@ class ParcelaQuerySet(models.QuerySet):
 
         Los permisos de los otros roles se amplían con RF-11.4 y RF-11.6.
         """
-        if usuario.is_superuser or usuario.rol == Rol.ADMINISTRADOR:
+        if usuario.ve_todo:
             return self.all()
         return self.filter(propietario=usuario)
 
