@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "apps.comun",
     "apps.cuentas",
+    "apps.lluvia",
     "apps.parcelas",
     "apps.suelos",
     "simple_history",

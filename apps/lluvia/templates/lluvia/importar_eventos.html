@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block titulo %}Importar eventos de lluvia{% endblock %}
+
+{% block contenido %}
+<h1>Importar eventos de lluvia</h1>
+<p class="text-body-secondary">El archivo debe tener columnas: inicio, fin, precipitacion_mm, intensidad_mm_h, duracion_horas.</p>
+
+<form method="post" enctype="multipart/form-data" class="col-lg-8">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button class="btn btn-success" type="submit">Importar</button>
+  <a class="btn btn-outline-secondary" href="{% url 'lluvia:estaciones' %}">Cancelar</a>
+</form>
+{% endblock %}

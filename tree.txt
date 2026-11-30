@@ -18,6 +18,27 @@
 │   │   ├── apps.py
 │   │   ├── models.py
 │   │   └── urls.py
+│   ├── lluvia/
+│   │   ├── migrations/
+│   │   │   ├── 0001_initial.py
+│   │   │   └── __init__.py
+│   │   ├── templates/
+│   │   │   └── lluvia/
+│   │   │       ├── detalle_estacion.html
+│   │   │       ├── formulario_estacion.html
+│   │   │       ├── formulario_evento.html
+│   │   │       ├── importar_eventos.html
+│   │   │       ├── importar_openmeteo.html
+│   │   │       └── lista_estaciones.html
+│   │   ├── __init__.py
+│   │   ├── admin.py
+│   │   ├── apps.py
+│   │   ├── forms.py
+│   │   ├── importacion.py
+│   │   ├── models.py
+│   │   ├── openmeteo.py
+│   │   ├── urls.py
+│   │   └── views.py
 │   ├── parcelas/
 │   │   ├── migrations/
 │   │   │   ├── 0001_initial.py
@@ -59,6 +80,7 @@
 │   ├── __init__.py
 │   ├── geodesia.py
 │   ├── hidrologia.py
+│   ├── lluvia.py
 │   └── unidades.py
 ├── scripts/
 │   ├── __init__.py
@@ -89,8 +111,13 @@
 │   │   └── test_procedencia.py
 │   ├── cuentas/
 │   │   └── test_cuentas.py
+│   ├── fixtures/
+│   │   └── openmeteo_lluvia_horaria.json
 │   ├── hidrologia/
 │   │   └── test_hidrologia.py
+│   ├── lluvia/
+│   │   ├── test_lluvia_app.py
+│   │   └── test_lluvia_motor.py
 │   ├── motor/
 │   │   ├── test_fuentes_base.py
 │   │   └── test_geodesia.py
