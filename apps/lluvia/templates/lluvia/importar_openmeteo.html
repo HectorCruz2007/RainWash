@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block titulo %}Importar desde Open-Meteo{% endblock %}
+
+{% block contenido %}
+<h1>Importar desde Open-Meteo</h1>
+<p class="text-body-secondary">Estación: <strong>{{ estacion.nombre }}</strong> ({{ estacion.latitud }}, {{ estacion.longitud }})</p>
+
+<form method="post" class="col-lg-6">
+  {% csrf_token %}
+  <div class="mb-3">
+    <label class="form-label" for="inicio">Fecha inicial</label>
+    <input class="form-control" id="inicio" name="inicio" type="date" required>
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="fin">Fecha final</label>
+    <input class="form-control" id="fin" name="fin" type="date" required>
+  </div>
+  <button class="btn btn-primary" type="submit">Consultar e importar</button>
+  <a class="btn btn-outline-secondary" href="{% url 'lluvia:detalle_estacion' estacion.pk %}">Cancelar</a>
+</form>
+{% endblock %}

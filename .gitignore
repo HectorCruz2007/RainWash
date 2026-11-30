@@ -15,3 +15,6 @@ db.sqlite3
 # Editores
 .vscode/
 .idea/
+
+# Descargas de las fuentes externas (se regeneran solas)
+datos_cache/

@@ -30,3 +30,8 @@ class Usuario(AbstractUser):
     class Meta:
         verbose_name = "usuario"
         verbose_name_plural = "usuarios"
+
+    @property
+    def ve_todo(self):
+        """El administrador ve los datos de todos los usuarios."""
+        return self.is_superuser or self.rol == Rol.ADMINISTRADOR

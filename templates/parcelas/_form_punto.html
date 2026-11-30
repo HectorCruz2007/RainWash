@@ -1,0 +1,15 @@
+{% comment %}
+Formulario de un punto. Recibe form_punto, accion (URL a la que se envía) y,
+opcionalmente, url_cancelar.
+{% endcomment %}
+<form method="post" action="{{ accion }}" novalidate>
+  {% csrf_token %}
+  {% include "componentes/campo.html" with campo=form_punto.latitud %}
+  {% include "componentes/campo.html" with campo=form_punto.longitud %}
+  {% include "componentes/campo.html" with campo=form_punto.elevacion_msnm %}
+  {% include "componentes/campo.html" with campo=form_punto.descripcion %}
+  <div class="d-flex gap-2">
+    <button class="btn btn-success" type="submit">Guardar punto</button>
+    {% if url_cancelar %}<a class="btn btn-outline-secondary" href="{{ url_cancelar }}">Cancelar</a>{% endif %}
+  </div>
+</form>

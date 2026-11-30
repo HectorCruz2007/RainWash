@@ -1,0 +1,10 @@
+{% comment %}
+Un campo de formulario con su etiqueta, su ayuda y sus errores.
+Uso: {% include "componentes/campo.html" with campo=form.nombre %}
+{% endcomment %}
+<div class="mb-3">
+  <label class="form-label" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+  {{ campo }}
+  {% if campo.help_text %}<div class="form-text">{{ campo.help_text }}</div>{% endif %}
+  {% for error in campo.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+</div>

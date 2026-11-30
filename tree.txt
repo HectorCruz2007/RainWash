@@ -7,6 +7,7 @@
 │   ├── comun/
 │   │   ├── __init__.py
 │   │   ├── apps.py
+│   │   ├── forms.py
 │   │   └── models.py
 │   ├── cuentas/
 │   │   ├── migrations/
@@ -17,14 +18,57 @@
 │   │   ├── apps.py
 │   │   ├── models.py
 │   │   └── urls.py
+│   ├── lluvia/
+│   │   ├── migrations/
+│   │   │   ├── 0001_initial.py
+│   │   │   ├── 0002_propietario_de_estacion.py
+│   │   │   └── __init__.py
+│   │   ├── templates/
+│   │   │   └── lluvia/
+│   │   │       ├── detalle_estacion.html
+│   │   │       ├── formulario_estacion.html
+│   │   │       ├── formulario_evento.html
+│   │   │       ├── importar_eventos.html
+│   │   │       ├── importar_openmeteo.html
+│   │   │       └── lista_estaciones.html
+│   │   ├── __init__.py
+│   │   ├── admin.py
+│   │   ├── apps.py
+│   │   ├── forms.py
+│   │   ├── importacion.py
+│   │   ├── models.py
+│   │   ├── openmeteo.py
+│   │   ├── urls.py
+│   │   └── views.py
 │   ├── parcelas/
 │   │   ├── migrations/
 │   │   │   ├── 0001_initial.py
+│   │   │   ├── 0002_punto.py
 │   │   │   └── __init__.py
 │   │   ├── __init__.py
 │   │   ├── admin.py
 │   │   ├── apps.py
-│   │   └── models.py
+│   │   ├── forms.py
+│   │   ├── models.py
+│   │   ├── urls.py
+│   │   └── views.py
+│   ├── suelos/
+│   │   ├── migrations/
+│   │   │   ├── 0001_initial.py
+│   │   │   ├── 0002_superficie_y_condicion_hidrologica.py
+│   │   │   └── __init__.py
+│   │   ├── templates/
+│   │   │   └── suelos/
+│   │   │       ├── detalle.html
+│   │   │       ├── formulario.html
+│   │   │       └── lista.html
+│   │   ├── __init__.py
+│   │   ├── admin.py
+│   │   ├── apps.py
+│   │   ├── forms.py
+│   │   ├── models.py
+│   │   ├── urls.py
+│   │   └── views.py
 │   └── __init__.py
 ├── config/
 │   ├── __init__.py
@@ -32,31 +76,64 @@
 │   ├── urls.py
 │   └── wsgi.py
 ├── motor/
+│   ├── fuentes/
+│   │   ├── __init__.py
+│   │   └── base.py
 │   ├── __init__.py
-│   ├── grid.py
-│   └── sinteticos.py
+│   ├── geodesia.py
+│   ├── hidrologia.py
+│   ├── lluvia.py
+│   └── unidades.py
 ├── scripts/
 │   ├── __init__.py
 │   ├── actualizar_tree.py
 │   └── videos_pendientes.py
+├── static/
+│   └── js/
+│       ├── mapa_base.js
+│       └── parcelas.js
 ├── templates/
+│   ├── componentes/
+│   │   ├── campo.html
+│   │   └── confirmar_borrado.html
+│   ├── parcelas/
+│   │   ├── _form_punto.html
+│   │   ├── _mapa_puntos.html
+│   │   ├── parcela_detail.html
+│   │   ├── parcela_form.html
+│   │   ├── parcela_list.html
+│   │   └── punto_form.html
 │   ├── registration/
 │   │   └── login.html
 │   ├── base.html
+│   ├── base_mapa.html
 │   └── inicio.html
 ├── tests/
 │   ├── comun/
 │   │   └── test_procedencia.py
 │   ├── cuentas/
 │   │   └── test_cuentas.py
-│   ├── grid/
-│   │   ├── test_grid.py
-│   │   └── test_sinteticos.py
+│   ├── fixtures/
+│   │   └── openmeteo_lluvia_horaria.json
+│   ├── hidrologia/
+│   │   └── test_hidrologia.py
+│   ├── lluvia/
+│   │   ├── test_lluvia_app.py
+│   │   └── test_lluvia_motor.py
+│   ├── motor/
+│   │   ├── test_fuentes_base.py
+│   │   └── test_geodesia.py
 │   ├── parcelas/
-│   │   └── test_parcela.py
-│   └── scripts/
-│       ├── test_actualizar_tree.py
-│       └── test_videos_pendientes.py
+│   │   ├── test_parcela.py
+│   │   ├── test_punto.py
+│   │   └── test_vistas.py
+│   ├── scripts/
+│   │   ├── test_actualizar_tree.py
+│   │   └── test_videos_pendientes.py
+│   ├── suelos/
+│   │   └── test_suelos.py
+│   └── unidades/
+│       └── test_unidades.py
 ├── .env.example
 ├── .gitattributes
 ├── .gitignore

@@ -1,0 +1,106 @@
+{% extends "base_mapa.html" %}
+{% load static %}
+
+{% block titulo %}{{ parcela.nombre }}{% endblock %}
+
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">{{ parcela.nombre }}</h1>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-success" href="{% url 'parcelas:editar' parcela.pk %}">Editar parcela</a>
+    <a class="btn btn-outline-danger" href="{% url 'parcelas:borrar' parcela.pk %}">Borrar</a>
+  </div>
+</div>
+
+{% if not parcela.geometria %}
+<div class="alert alert-warning">
+  Esta parcela todavía no tiene polígono.
+  <a href="{% url 'parcelas:editar' parcela.pk %}">Edítala para dibujarlo</a> y calcular su superficie.
+</div>
+{% endif %}
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    {% include "parcelas/_mapa_puntos.html" %}
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card mb-3">
+      <div class="card-body">
+        <h2 class="h6 card-title">Datos de la parcela</h2>
+        {% if parcela.descripcion %}<p class="small">{{ parcela.descripcion|linebreaksbr }}</p>{% endif %}
+        <dl class="row small mb-0">
+          <dt class="col-7">Superficie declarada</dt>
+          <dd class="col-5 text-end">{{ parcela.superficie_declarada_ha|floatformat:2|default:"—" }} ha</dd>
+          <dt class="col-7">Superficie calculada</dt>
+          <dd class="col-5 text-end">{{ parcela.superficie_calculada_ha|floatformat:2|default:"—" }} ha</dd>
+          {% if parcela.diferencia_superficie_pct is not None %}
+          <dt class="col-7">Diferencia</dt>
+          <dd class="col-5 text-end">{{ parcela.diferencia_superficie_pct|floatformat:1 }} %</dd>
+          {% endif %}
+          <dt class="col-7">Propietario</dt>
+          <dd class="col-5 text-end">{{ parcela.propietario }}</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <h2 class="h6 card-title">Agregar punto</h2>
+        {% url 'parcelas:crear_punto' parcela.pk as accion %}
+        {% include "parcelas/_form_punto.html" with accion=accion url_cancelar=None %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2 class="h5 mt-4">Puntos registrados ({{ parcela.puntos.count }})</h2>
+{% with puntos=parcela.puntos.all %}
+{% if puntos %}
+<div class="table-responsive">
+  <table class="table table-sm align-middle bg-white border">
+    <thead>
+      <tr>
+        <th>Latitud</th>
+        <th>Longitud</th>
+        <th class="text-end">Elevación (m.s.n.m.)</th>
+        <th>Ubicación</th>
+        <th>Descripción</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for punto in puntos %}
+      <tr>
+        <td>{{ punto.latitud|floatformat:6 }}</td>
+        <td>{{ punto.longitud|floatformat:6 }}</td>
+        <td class="text-end">{{ punto.elevacion_msnm|floatformat:2 }}</td>
+        <td>
+          {% if punto.dentro_de_parcela is None %}
+          <span class="badge text-bg-secondary">Sin polígono</span>
+          {% elif punto.dentro_de_parcela %}
+          <span class="badge text-bg-success">Dentro</span>
+          {% else %}
+          <span class="badge text-bg-warning">Fuera</span>
+          {% endif %}
+        </td>
+        <td>{{ punto.descripcion }}</td>
+        <td class="text-end text-nowrap">
+          <a class="btn btn-sm btn-outline-secondary" href="{% url 'parcelas:editar_punto' parcela.pk punto.pk %}">Editar</a>
+          <a class="btn btn-sm btn-outline-danger" href="{% url 'parcelas:borrar_punto' parcela.pk punto.pk %}">Borrar</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="text-secondary">Todavía no hay puntos. Haz clic en el mapa y escribe la elevación para agregar el primero.</p>
+{% endif %}
+{% endwith %}
+{% endblock %}
+
+{% block scripts_mapa %}
+<script src="{% static 'js/parcelas.js' %}"></script>
+<script>ParcelasMapa.puntos("mapa", "datos-mapa", "id_latitud", "id_longitud", "id_elevacion_msnm");</script>
+{% endblock %}

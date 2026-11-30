@@ -1,0 +1,25 @@
+{% extends "base_mapa.html" %}
+{% load static %}
+
+{% block titulo %}{% if object %}Editar punto{% else %}Agregar punto{% endif %}{% endblock %}
+
+{% block contenido %}
+<h1 class="h3 mb-3">
+  {% if object %}Editar punto{% else %}Agregar punto{% endif %}
+  <small class="text-secondary">· {{ parcela.nombre }}</small>
+</h1>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    {% include "parcelas/_mapa_puntos.html" %}
+  </div>
+  <div class="col-lg-4">
+    {% include "parcelas/_form_punto.html" with form_punto=form accion=request.path %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts_mapa %}
+<script src="{% static 'js/parcelas.js' %}"></script>
+<script>ParcelasMapa.puntos("mapa", "datos-mapa", "id_latitud", "id_longitud", "id_elevacion_msnm");</script>
+{% endblock %}

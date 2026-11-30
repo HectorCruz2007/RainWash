@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block titulo %}Suelos{% endblock %}
+
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="mb-0">Suelos</h1>
+  <a class="btn btn-success" href="{% url 'suelos:nuevo' %}">Nuevo suelo</a>
+</div>
+
+{% if suelos %}
+<table class="table table-striped align-middle">
+  <thead>
+    <tr>
+      <th>Parcela</th>
+      <th>Textura</th>
+      <th>Grupo hidrológico</th>
+      <th>Cultivo</th>
+      <th>Dato</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for suelo in suelos %}
+    <tr>
+      <td><a href="{% url 'suelos:detalle' suelo.pk %}">{{ suelo.parcela }}</a></td>
+      <td>{{ suelo.get_textura_display }}</td>
+      <td>{{ suelo.grupo_hidrologico }}</td>
+      <td>{{ suelo.cultivo }}</td>
+      <td>
+        {% if suelo.es_estimado %}
+        <span class="badge text-bg-warning">Estimado</span>
+        {% else %}
+        <span class="badge text-bg-success">Medido</span>
+        {% endif %}
+      </td>
+      <td><a href="{% url 'suelos:editar' suelo.pk %}">Editar</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="text-body-secondary">Todavía no hay suelos registrados.</p>
+{% endif %}
+{% endblock %}

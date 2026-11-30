@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block titulo %}Detalle del suelo{% endblock %}
+
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="mb-0">{{ suelo }}</h1>
+  <a class="btn btn-outline-success" href="{% url 'suelos:editar' suelo.pk %}">Editar</a>
+</div>
+
+{% if suelo.es_estimado %}
+<p><span class="badge text-bg-warning">Estimado</span></p>
+{% endif %}
+
+<dl class="row">
+  <dt class="col-sm-4">Parcela</dt><dd class="col-sm-8">{{ suelo.parcela }}</dd>
+  <dt class="col-sm-4">Tipo</dt><dd class="col-sm-8">{{ suelo.get_tipo_display }}</dd>
+  <dt class="col-sm-4">Textura</dt><dd class="col-sm-8">{{ suelo.get_textura_display }}</dd>
+  <dt class="col-sm-4">Grupo hidrológico</dt><dd class="col-sm-8">{{ suelo.grupo_hidrologico }}</dd>
+  <dt class="col-sm-4">Infiltración</dt><dd class="col-sm-8">{{ suelo.infiltracion_mm_h }} mm/h</dd>
+  <dt class="col-sm-4">Permeabilidad</dt><dd class="col-sm-8">{{ suelo.get_permeabilidad_display }}</dd>
+  <dt class="col-sm-4">Cultivo</dt><dd class="col-sm-8">{{ suelo.cultivo }}</dd>
+  <dt class="col-sm-4">Cobertura</dt><dd class="col-sm-8">{{ suelo.get_cobertura_display }}</dd>
+  <dt class="col-sm-4">Superficie predominante</dt>
+  <dd class="col-sm-8">{{ suelo.get_superficie_predominante_display }}</dd>
+  <dt class="col-sm-4">Condición hidrológica</dt>
+  <dd class="col-sm-8">{{ suelo.get_condicion_hidrologica_display }}</dd>
+  <dt class="col-sm-4">Práctica agrícola</dt>
+  <dd class="col-sm-8">{{ suelo.get_practica_agricola_display }}</dd>
+  {% if suelo.detalle_practicas %}
+  <dt class="col-sm-4">Detalle de prácticas</dt>
+  <dd class="col-sm-8">{{ suelo.detalle_practicas }}</dd>
+  {% endif %}
+  <dt class="col-sm-4">Origen</dt><dd class="col-sm-8">{{ suelo.get_origen_display }}</dd>
+  <dt class="col-sm-4">Fuente</dt><dd class="col-sm-8">{{ suelo.fuente|default:"—" }}</dd>
+  <dt class="col-sm-4">Observaciones</dt>
+  <dd class="col-sm-8">{{ suelo.observaciones|default:"—" }}</dd>
+</dl>
+
+<h2 class="h4 mt-4">Historial (RF-03.10)</h2>
+<table class="table table-sm table-striped">
+  <thead>
+    <tr><th>Fecha</th><th>Cambio</th><th>Usuario</th></tr>
+  </thead>
+  <tbody>
+    {% for registro in historial %}
+    <tr>
+      <td>{{ registro.history_date }}</td>
+      <td>{{ registro.get_history_type_display }}</td>
+      <td>{{ registro.history_user|default:"—" }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="3">Sin registros en el historial.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

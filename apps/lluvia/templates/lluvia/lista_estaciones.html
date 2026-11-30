@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block titulo %}Estaciones de lluvia{% endblock %}
+
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="mb-0">Estaciones de lluvia</h1>
+  <a class="btn btn-success" href="{% url 'lluvia:nueva_estacion' %}">Nueva estación</a>
+</div>
+
+{% if estaciones %}
+<table class="table table-striped align-middle">
+  <thead>
+    <tr>
+      <th>Nombre</th>
+      <th>Parcela</th>
+      <th>Latitud</th>
+      <th>Longitud</th>
+      <th>Dato</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for estacion in estaciones %}
+    <tr>
+      <td><a href="{% url 'lluvia:detalle_estacion' estacion.pk %}">{{ estacion.nombre }}</a></td>
+      <td>{{ estacion.parcela|default:"—" }}</td>
+      <td>{{ estacion.latitud }}</td>
+      <td>{{ estacion.longitud }}</td>
+      <td>
+        {% if estacion.es_estimado %}
+        <span class="badge text-bg-warning">Estimado</span>
+        {% else %}
+        <span class="badge text-bg-success">Medido</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="text-body-secondary">Todavía no hay estaciones registradas.</p>
+{% endif %}
+{% endblock %}
