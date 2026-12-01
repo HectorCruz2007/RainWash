@@ -81,8 +81,10 @@
 │   │   └── base.py
 │   ├── __init__.py
 │   ├── geodesia.py
+│   ├── grid.py
 │   ├── hidrologia.py
 │   ├── lluvia.py
+│   ├── sinteticos.py
 │   └── unidades.py
 ├── scripts/
 │   ├── __init__.py
@@ -115,6 +117,9 @@
 │   │   └── test_cuentas.py
 │   ├── fixtures/
 │   │   └── openmeteo_lluvia_horaria.json
+│   ├── grid/
+│   │   ├── test_grid.py
+│   │   └── test_sinteticos.py
 │   ├── hidrologia/
 │   │   └── test_hidrologia.py
 │   ├── lluvia/
