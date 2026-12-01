@@ -55,6 +55,15 @@ cuánta escurre y dónde se acumula o erosiona.
 - Open-Meteo: los eventos empiezan una hora antes del primer dato (cada valor es la lluvia
   de la hora anterior) y no se duplican al importar dos veces el mismo periodo.
 
+**Día 1 (B):** base del motor de terreno.
+
+- `motor/grid.py`: clase `Grid`, la rejilla regular de elevaciones (z, dx, dy, origen,
+  CRS y celdas sin dato), con paso en metros aunque el CRS sea geográfico y guardado en
+  `.npz`.
+- `motor/sinteticos.py`: superficies con fórmula exacta (plano, paraboloide, silla y
+  colina gaussiana), con su gradiente y su Hessiana analíticos, para comprobar los
+  cálculos por diferencias finitas.
+
 ## Tecnología
 
 Python 3.12, Django 5.2 y SQLite en desarrollo. El historial de cambios usa

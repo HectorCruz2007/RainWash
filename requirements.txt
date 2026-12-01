@@ -4,6 +4,7 @@
 # --- Ejecución ---
 Django==5.2.19
 django-simple-history==3.13.0
+numpy==2.5.5
 openpyxl==3.1.5
 pyproj==3.8.0
 python-dotenv==1.2.4
