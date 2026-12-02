@@ -5,6 +5,30 @@
 {% block contenido %}
 <h1>{% if form.instance.pk %}Editar suelo{% else %}Nuevo suelo{% endif %}</h1>
 
+{% if not form.instance.pk %}
+{# Consulta SoilGrids y WorldCover y vuelve a esta página con el formulario prellenado. #}
+<form method="get" class="card card-body col-lg-8 mb-4" id="prellenar"
+      onsubmit="const b = this.querySelector('button'); b.disabled = true; b.innerHTML = '<span class=&quot;spinner-border spinner-border-sm me-1&quot;></span>Consultando…';">
+  <label class="form-label fw-semibold" for="prellenar-parcela">Prellenar desde fuentes externas</label>
+  <p class="small text-body-secondary mb-2">
+    Textura de ISRIC SoilGrids y cobertura de ESA WorldCover para el polígono de la parcela.
+    Los valores son estimados: revísalos antes de guardar. La consulta puede tardar hasta 20 segundos la primera vez; después queda guardada.
+  </p>
+  {% if parcelas_para_prellenar %}
+  <div class="input-group">
+    <select class="form-select" id="prellenar-parcela" name="prellenar">
+      {% for opcion in parcelas_para_prellenar %}
+      <option value="{{ opcion.pk }}" {% if opcion.pk == form.parcela.value|add:0 %}selected{% endif %}>{{ opcion.nombre }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-outline-success" type="submit">Consultar fuentes</button>
+  </div>
+  {% else %}
+  <p class="mb-0 small">Ninguna de tus parcelas tiene polígono todavía.</p>
+  {% endif %}
+</form>
+{% endif %}
+
 <form method="post" class="col-lg-8">
   {% csrf_token %}
   {{ form.as_p }}

@@ -77,13 +77,36 @@ cuánta escurre y dónde se acumula o erosiona.
 - `motor/interpolacion.py` (RF-02.3): genera el DEM de una parcela a partir de sus
   puntos con un spline de placa delgada, en metros y recortado al polígono.
 
+**Día 4 (A):** fuentes de suelo y cobertura, capas del mapa y reportes.
+
+- Prellenado de suelos (RF-03, RF-09): en "Nuevo suelo", "Consultar fuentes" toma la
+  textura de ISRIC SoilGrids (arena, limo y arcilla de 0–30 cm en el centro de la
+  parcela) y la cobertura de ESA WorldCover 2021 (clases dentro del polígono). Con la
+  textura se estiman grupo hidrológico, infiltración (Rawls et al., 1982) y
+  permeabilidad. Todo queda como dato externo y estimado, con fuente y fecha, y se
+  revisa antes de guardar. Las dos fuentes se consultan a la vez, con un límite de 15 s
+  cada una; si una falla, se usa la otra y se avisa.
+- `motor/textura.py`: clase textural del triángulo USDA y sus propiedades hidrológicas.
+- `motor/fuentes/soilgrids.py` y `motor/fuentes/worldcover.py`: conectores con caché en
+  `datos_cache/`. SoilGrids se lee de sus mapas publicados en files.isric.org; su API
+  REST (pausada por ISRIC a finales de 2026) queda solo de respaldo.
+- `motor/fuentes/raster.py`: abre mapas publicados en internet con rasterio, con límite
+  de tiempo.
+- Capas de fondo en todos los mapas (RF-07.8): calles (OpenStreetMap), satélite (Esri)
+  y topográfico (OpenTopoMap). El navegador recuerda la última elegida.
+- Reportes (RF-10.3): "Reportes" muestra la precipitación de una estación en un periodo,
+  con resumen y procedencia, y la descarga en PDF o Excel. `apps/reportes/pdf.py` y
+  `excel.py` exportan cualquier `Reporte` (`documento.py`), para los reportes que vienen.
+
 ## Tecnología
 
 Python 3.12, Django 5.2 y SQLite en desarrollo. El historial de cambios usa
 django-simple-history. Los cálculos geográficos usan pyproj y shapely; la interpolación,
-scipy; los archivos KML se leen con defusedxml, y las descargas usan requests. Las
-pruebas usan pytest y el estilo se revisa con ruff. La interfaz usa Bootstrap 5, y los mapas, Leaflet con Leaflet-Geoman para dibujar.
-Los mapas necesitan internet para cargar Leaflet y los mosaicos de OpenStreetMap.
+scipy; los archivos KML se leen con defusedxml, las descargas usan requests y los
+mosaicos de WorldCover se leen con rasterio. Los reportes se exportan con ReportLab (PDF)
+y openpyxl (Excel). Las pruebas usan pytest y el estilo se revisa con ruff. La interfaz
+usa Bootstrap 5, y los mapas, Leaflet con Leaflet-Geoman para dibujar.
+Los mapas necesitan internet para cargar Leaflet y los mosaicos de fondo.
 
 ## Roles y permisos
 
@@ -184,12 +207,14 @@ La estructura completa está en `tree.txt`. Cada carpeta tiene un responsable:
 | `apps/cuentas/` | A | Usuarios, roles e inicio de sesión (RF-11) |
 | `apps/lluvia/` | C | Estaciones y eventos de lluvia (RF-04) |
 | `apps/parcelas/` | A | Parcelas y puntos de elevación sobre el mapa (RF-01) |
-| `apps/suelos/` | C | Suelos, cultivo y cobertura (RF-03) |
+| `apps/reportes/` | A | Reportes y su exportación a PDF y Excel (RF-10) |
+| `apps/suelos/` | C | Suelos, cultivo y cobertura (RF-03); `prellenado.py` (A) consulta las fuentes |
 | `motor/` | A, B y C | Cálculo en Python puro, un módulo por responsable |
 | `motor/geodesia.py` | A | Validación de ubicaciones y superficie por el teorema de Green |
 | `motor/interpolacion.py` | A | DEM a partir de puntos (spline de placa delgada) |
 | `motor/formatos_geo.py` | A | Lectura de GeoJSON, KML y KMZ |
-| `motor/fuentes/` | A, B y C | Conectores a fuentes externas; `base.py` (A) es el cliente común |
+| `motor/textura.py` | A | Clase textural USDA, grupo hidrológico e infiltración |
+| `motor/fuentes/` | A, B y C | Conectores a fuentes externas; `base.py` (A) es el cliente común; `soilgrids.py`, `worldcover.py` y `raster.py` (A) |
 | `templates/` | A | Plantilla base, `base_mapa.html` y componentes reutilizables |
 | `static/js/` | A | `mapa_base.js` (mapa común) y `parcelas.js` |
 | `scripts/` | A | Utilidades para `tree.txt` y para los videos |

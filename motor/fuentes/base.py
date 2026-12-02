@@ -112,9 +112,9 @@ class ClienteFuente:
         return Respuesta(contenido, self.fuente, url_publica, fecha, desde_cache=False)
 
     def _url_publica(self, url, params):
-        """La URL con sus parámetros en orden fijo y sin los secretos."""
+        """La URL con sus parámetros en orden fijo y sin los secretos (las listas se repiten)."""
         publicos = sorted((k, v) for k, v in params.items() if k not in self.parametros_secretos)
-        return f"{url}?{urlencode(publicos)}" if publicos else url
+        return f"{url}?{urlencode(publicos, doseq=True)}" if publicos else url
 
     def _rutas_cache(self, url_publica):
         clave = hashlib.sha256(url_publica.encode("utf-8")).hexdigest()
@@ -158,8 +158,9 @@ class ClienteFuente:
                 )
             ultimo_problema = f"HTTP {respuesta.status_code}"
             espera = max(espera, _segundos_retry_after(respuesta))
+        intentos = self.reintentos + 1
         raise FuenteNoDisponible(
-            f"{self.fuente} no respondió tras {self.reintentos + 1} intentos "
+            f"{self.fuente} no respondió tras {intentos} intento{'s' if intentos > 1 else ''} "
             f"({ultimo_problema}): {url_publica}"
         )
 
