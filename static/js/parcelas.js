@@ -125,15 +125,17 @@ window.ParcelasMapa = (function () {
           punto.latitud.toFixed(6) + ", " + punto.longitud.toFixed(6) +
           "<br><strong>" + punto.elevacion + " m.s.n.m.</strong>" +
           (punto.descripcion ? "<br>" + escapar(punto.descripcion) : "") +
-          '<br><a href="' + encodeURI(punto.url_editar) + '">Editar</a>'
+          (punto.url_editar ? '<br><a href="' + encodeURI(punto.url_editar) + '">Editar</a>' : "")
         )
         .addTo(todo);
     });
     MapaBase.encuadrar(mapa, todo);
 
     // Un clic en el mapa copia la posición al formulario y marca dónde quedará el punto.
+    // Si la página no tiene formulario (el rol solo puede consultar), el clic no hace nada.
     const campoLatitud = document.getElementById(idLatitud);
     const campoLongitud = document.getElementById(idLongitud);
+    if (!campoLatitud || !campoLongitud) return mapa;
     let marcaNueva = null;
     mapa.on("click", function (evento) {
       campoLatitud.value = evento.latlng.lat.toFixed(6);

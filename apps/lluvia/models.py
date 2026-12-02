@@ -10,9 +10,21 @@ from apps.comun.models import ProcedenciaMixin
 
 class EstacionQuerySet(models.QuerySet):
     def visibles_para(self, usuario):
-        """El administrador ve todas; los demás, las suyas y las ligadas a sus parcelas."""
+        """Todas, o (productor) las suyas y las ligadas a sus parcelas."""
         if usuario.ve_todo:
             return self.all()
+        return self.de(usuario)
+
+    def editables_para(self, usuario):
+        """Las estaciones que el usuario puede modificar, según su rol (RF-11.3)."""
+        if usuario.edita_todo:
+            return self.all()
+        if usuario.puede_registrar:
+            return self.de(usuario)
+        return self.none()
+
+    def de(self, usuario):
+        """Las del usuario y las ligadas a sus parcelas."""
         return self.filter(Q(propietario=usuario) | Q(parcela__propietario=usuario)).distinct()
 
 

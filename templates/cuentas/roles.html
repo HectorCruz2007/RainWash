@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block titulo %}Roles y permisos{% endblock %}
+
+{% block contenido %}
+<h1 class="h3 mb-3">Roles y permisos</h1>
+<p class="text-secondary">Lo que puede hacer cada tipo de usuario en la plataforma.
+  El administrador asigna el rol de cada cuenta.</p>
+
+<div class="table-responsive">
+  <table class="table align-middle bg-white border">
+    <thead>
+      <tr>
+        <th>Rol</th>
+        <th>Qué hace</th>
+        <th class="text-center">Ve los datos de todos</th>
+        <th class="text-center">Registra datos</th>
+        <th class="text-center">Edita datos de otros</th>
+        <th class="text-center">Administra usuarios</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for rol in roles %}
+      <tr>
+        <th>{{ rol.nombre }}</th>
+        <td>{{ rol.descripcion }}</td>
+        <td class="text-center">{{ rol.ve_todo|yesno:"Sí,Solo los suyos" }}</td>
+        <td class="text-center">{{ rol.registra|yesno:"Sí,No" }}</td>
+        <td class="text-center">{{ rol.edita_todo|yesno:"Sí,No" }}</td>
+        <td class="text-center">{{ rol.administra|yesno:"Sí,No" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

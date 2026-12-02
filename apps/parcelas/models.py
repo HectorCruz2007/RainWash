@@ -22,13 +22,18 @@ def validar_poligono_geojson(valor):
 
 class ParcelaQuerySet(models.QuerySet):
     def visibles_para(self, usuario):
-        """El administrador ve todas las parcelas; los demás usuarios, solo las suyas.
-
-        Los permisos de los otros roles se amplían con RF-11.4 y RF-11.6.
-        """
+        """Las parcelas que el usuario puede ver: todas, o solo las suyas (productor)."""
         if usuario.ve_todo:
             return self.all()
         return self.filter(propietario=usuario)
+
+    def editables_para(self, usuario):
+        """Las parcelas que el usuario puede modificar, según su rol (RF-11.3)."""
+        if usuario.edita_todo:
+            return self.all()
+        if usuario.puede_registrar:
+            return self.filter(propietario=usuario)
+        return self.none()
 
 
 class Parcela(models.Model):

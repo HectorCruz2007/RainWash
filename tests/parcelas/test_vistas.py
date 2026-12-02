@@ -129,7 +129,11 @@ def test_editar_conserva_el_nombre_y_recalcula_la_superficie(cliente_ana, parcel
 def test_el_administrador_edita_sin_quitarle_la_parcela_al_dueno(client, django_user_model,
                                                                   parcela, ana):
     client.force_login(django_user_model.objects.create_user("jefa", rol=Rol.ADMINISTRADOR))
-    client.post(reverse("parcelas:editar", args=[parcela.pk]), datos_parcela(nombre="Renombrada"))
+    # El administrador ve el selector de propietario, que viene con el dueño actual.
+    formulario = client.get(reverse("parcelas:editar", args=[parcela.pk])).context["form"]
+    assert formulario["propietario"].value() == ana.pk
+    datos = datos_parcela(nombre="Renombrada", propietario=ana.pk)
+    client.post(reverse("parcelas:editar", args=[parcela.pk]), datos)
     parcela.refresh_from_db()
     assert parcela.nombre == "Renombrada"
     assert parcela.propietario == ana

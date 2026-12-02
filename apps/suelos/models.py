@@ -81,6 +81,10 @@ class SueloQuerySet(models.QuerySet):
         """Los suelos de las parcelas que el usuario puede ver."""
         return self.filter(parcela__in=Parcela.objects.visibles_para(usuario))
 
+    def editables_para(self, usuario):
+        """Los suelos de las parcelas que el usuario puede modificar (RF-11.3)."""
+        return self.filter(parcela__in=Parcela.objects.editables_para(usuario))
+
 
 class Suelo(ProcedenciaMixin):
     """Caracterización de un suelo para usarla en la Curva Número (RF-03)."""

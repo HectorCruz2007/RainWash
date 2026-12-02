@@ -15,7 +15,7 @@ CUADRADO = {
 
 @pytest.fixture
 def ana(django_user_model):
-    return django_user_model.objects.create_user("ana")
+    return django_user_model.objects.create_user("ana", rol=Rol.PRODUCTOR)
 
 
 @pytest.fixture
@@ -40,8 +40,8 @@ def test_un_poligono_que_se_cruza_se_rechaza(ana):
         Parcela(nombre="Moño", propietario=ana, geometria=moño).full_clean()
 
 
-def test_cada_usuario_ve_solo_sus_parcelas_y_el_administrador_todas(django_user_model, parcela):
-    luis = django_user_model.objects.create_user("luis")
+def test_el_productor_ve_solo_sus_parcelas_y_el_administrador_todas(django_user_model, parcela):
+    luis = django_user_model.objects.create_user("luis", rol=Rol.PRODUCTOR)
     Parcela.objects.create(nombre="La Loma", propietario=luis)
     jefa = django_user_model.objects.create_user("jefa", rol=Rol.ADMINISTRADOR)
 

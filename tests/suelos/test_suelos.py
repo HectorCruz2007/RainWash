@@ -26,7 +26,9 @@ DATOS_SUELO = {
 
 @pytest.fixture
 def parcela(django_user_model):
-    dueno = django_user_model.objects.create_user("dueno", password="clave-de-prueba-123")
+    dueno = django_user_model.objects.create_user(
+        "dueno", password="clave-de-prueba-123", rol="productor"
+    )
     return Parcela.objects.create(nombre="Parcela Norte", propietario=dueno)
 
 
@@ -117,7 +119,7 @@ def test_el_suelo_registra_superficie_y_condicion_hidrologica_por_separado(suelo
 
 
 def test_cada_usuario_ve_solo_los_suelos_de_sus_parcelas(client, django_user_model, suelo):
-    intruso = django_user_model.objects.create_user("intruso")
+    intruso = django_user_model.objects.create_user("intruso", rol="productor")
     client.force_login(intruso)
     assert list(client.get(reverse("suelos:lista")).context["suelos"]) == []
     assert client.get(reverse("suelos:detalle", args=[suelo.pk])).status_code == 404
@@ -125,7 +127,7 @@ def test_cada_usuario_ve_solo_los_suelos_de_sus_parcelas(client, django_user_mod
 
 
 def test_el_formulario_solo_ofrece_parcelas_propias(django_user_model, parcela):
-    intruso = django_user_model.objects.create_user("intruso")
+    intruso = django_user_model.objects.create_user("intruso", rol="productor")
     propia = Parcela.objects.create(nombre="Propia", propietario=intruso)
     formulario = SueloForm(usuario=intruso)
     assert list(formulario.fields["parcela"].queryset) == [propia]

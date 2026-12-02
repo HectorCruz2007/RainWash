@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block titulo %}Usuarios{% endblock %}
+
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">Usuarios</h1>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary" href="{% url 'roles' %}">Roles y permisos</a>
+    <a class="btn btn-success" href="{% url 'usuario_nuevo' %}">Nuevo usuario</a>
+  </div>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-hover align-middle bg-white border">
+    <thead>
+      <tr>
+        <th>Usuario</th>
+        <th>Nombre</th>
+        <th>Correo</th>
+        <th>Rol</th>
+        <th>Estado</th>
+        <th>Último acceso</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for usuario in usuarios %}
+      <tr>
+        <td>{{ usuario.username }}</td>
+        <td>{{ usuario.get_full_name|default:"—" }}</td>
+        <td>{{ usuario.email|default:"—" }}</td>
+        <td>{{ usuario.get_rol_display }}</td>
+        <td>
+          {% if usuario.is_active %}<span class="badge text-bg-success">Activa</span>
+          {% else %}<span class="badge text-bg-secondary">Inactiva</span>{% endif %}
+        </td>
+        <td>{{ usuario.last_login|date:"d/m/Y H:i"|default:"Nunca" }}</td>
+        <td class="text-end text-nowrap">
+          <a class="btn btn-sm btn-outline-secondary" href="{% url 'usuario_editar' usuario.pk %}">Editar</a>
+          <a class="btn btn-sm btn-outline-secondary" href="{% url 'usuario_contrasena' usuario.pk %}">Contraseña</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

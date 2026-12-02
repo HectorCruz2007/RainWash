@@ -22,6 +22,9 @@
       {% include "componentes/campo.html" with campo=form.nombre %}
       {% include "componentes/campo.html" with campo=form.descripcion %}
       {% include "componentes/campo.html" with campo=form.superficie_declarada_ha %}
+      {% if form.propietario %}
+      {% include "componentes/campo.html" with campo=form.propietario %}
+      {% endif %}
       {% if object.superficie_calculada_ha is not None %}
       <p class="small text-secondary">
         Superficie calculada del polígono guardado:

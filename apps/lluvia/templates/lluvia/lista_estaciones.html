@@ -5,7 +5,9 @@
 {% block contenido %}
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h1 class="mb-0">Estaciones de lluvia</h1>
+  {% if user.puede_registrar %}
   <a class="btn btn-success" href="{% url 'lluvia:nueva_estacion' %}">Nueva estación</a>
+  {% endif %}
 </div>
 
 {% if estaciones %}

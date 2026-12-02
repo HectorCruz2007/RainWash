@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block titulo %}{% if usuario_editado %}Editar usuario{% else %}Nuevo usuario{% endif %}{% endblock %}
+
+{% block contenido %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+    <h1 class="h3 mb-3">
+      {% if usuario_editado %}Editar «{{ usuario_editado.username }}»{% else %}Nuevo usuario{% endif %}
+    </h1>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for error in form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+      {% for campo in form %}
+      {% include "componentes/campo.html" %}
+      {% endfor %}
+      <div class="d-flex gap-2">
+        <button class="btn btn-success" type="submit">Guardar</button>
+        <a class="btn btn-outline-secondary" href="{% url 'usuarios' %}">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
