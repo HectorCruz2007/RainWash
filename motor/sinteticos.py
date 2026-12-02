@@ -4,11 +4,15 @@ Cada superficie ofrece tres métodos, que aceptan números o matrices:
 - z(x, y): elevación.
 - gradiente(x, y): (fx, fy).
 - hessiana(x, y): (fxx, fxy, fyy).
+
+muestrear(superficie) convierte cualquiera de ellas en un Grid para probar el motor.
 """
 
 from dataclasses import dataclass
 
 import numpy as np
+
+from motor.grid import Grid
 
 
 def _como_arreglos(x, y) -> tuple[np.ndarray, np.ndarray]:
@@ -146,3 +150,19 @@ class ColinaGaussiana:
         fxy = u * v / (sx2 * sy2) * g
         fyy = (v**2 / sy2**2 - 1 / sy2) * g
         return fxx, fxy, fyy
+
+
+def muestrear(superficie, celdas=101, semiancho=50.0) -> Grid:
+    """Evalúa la superficie en una rejilla cuadrada de celdas × celdas y la devuelve como Grid.
+
+    Los centros de celda van de −semiancho a +semiancho en x y en y, así que el centro de
+    la rejilla cae en (0, 0) cuando `celdas` es impar. Sirve para probar los cálculos por
+    diferencias finitas de topografía y flujo contra los valores exactos.
+    """
+    if celdas < 3:
+        raise ValueError("La rejilla necesita al menos 3 × 3 celdas.")
+    paso = 2 * semiancho / (celdas - 1)
+    grid = Grid(z=np.zeros((celdas, celdas)), dx=paso, dy=paso, origen=(-semiancho, -semiancho))
+    x, y = grid.coordenadas()
+    grid.z = superficie.z(x, y)
+    return grid

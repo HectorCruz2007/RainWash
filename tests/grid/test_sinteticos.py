@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from motor.sinteticos import ColinaGaussiana, Paraboloide, Plano, Silla
+from motor.sinteticos import ColinaGaussiana, Paraboloide, Plano, Silla, muestrear
 
 SUPERFICIES = [
     Plano(a=2.0, b=-3.0, c=5.0),
@@ -75,3 +75,39 @@ def test_clasificacion_del_punto_critico(sup, signo_d, signo_fxx):
 def test_rechaza_parametros_invalidos(crear):
     with pytest.raises(ValueError):
         crear()
+
+
+# --- Superficies muestreadas en un Grid ---
+
+EN_METROS = [
+    Plano(a=0.1, b=-0.05, c=100.0),
+    Paraboloide(a=0.01, b=0.02, c=100.0),
+    Silla(a=0.01, b=0.01, c=100.0),
+    ColinaGaussiana(altura=20.0, sx=15.0, sy=10.0, base=100.0),
+]
+
+
+@pytest.mark.parametrize("sup", EN_METROS)
+def test_muestrear_centra_la_rejilla_en_el_origen(sup):
+    grid = muestrear(sup, celdas=11, semiancho=5.0)
+    x, y = grid.coordenadas()
+    assert grid.shape == (11, 11)
+    assert (x[5, 5], y[5, 5]) == (0.0, 0.0)
+    assert grid.z[5, 5] == pytest.approx(float(sup.z(0.0, 0.0)))
+
+
+@pytest.mark.parametrize("sup", EN_METROS)
+def test_el_gradiente_por_diferencias_sobre_el_grid_coincide_con_el_exacto(sup):
+    grid = muestrear(sup, celdas=201, semiancho=50.0)
+    x, y = grid.coordenadas()
+    fy_num, fx_num = np.gradient(grid.z, grid.dy, grid.dx)
+    fx, fy = sup.gradiente(x, y)
+    interior = (slice(1, -1), slice(1, -1))
+    escala = max(np.abs(fx).max(), np.abs(fy).max())
+    assert np.abs(fx_num - fx)[interior].max() < 1e-3 * escala
+    assert np.abs(fy_num - fy)[interior].max() < 1e-3 * escala
+
+
+def test_muestrear_rechaza_una_rejilla_demasiado_pequena():
+    with pytest.raises(ValueError):
+        muestrear(Plano(), celdas=2)
