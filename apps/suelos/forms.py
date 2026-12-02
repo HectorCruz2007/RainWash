@@ -31,7 +31,10 @@ class SueloForm(forms.ModelForm):
             "es_estimado",
         )
         widgets = {
-            "fecha_consulta": forms.DateTimeInput(attrs={"type": "datetime-local"}),
+            # El campo datetime-local del navegador solo acepta el formato con "T".
+            "fecha_consulta": forms.DateTimeInput(
+                attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"
+            ),
         }
 
     def __init__(self, *args, usuario, **kwargs):

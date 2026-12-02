@@ -58,6 +58,19 @@
 │   │   ├── models.py
 │   │   ├── urls.py
 │   │   └── views.py
+│   ├── reportes/
+│   │   ├── templates/
+│   │   │   └── reportes/
+│   │   │       └── precipitacion.html
+│   │   ├── __init__.py
+│   │   ├── apps.py
+│   │   ├── documento.py
+│   │   ├── excel.py
+│   │   ├── forms.py
+│   │   ├── pdf.py
+│   │   ├── precipitacion.py
+│   │   ├── urls.py
+│   │   └── views.py
 │   ├── suelos/
 │   │   ├── migrations/
 │   │   │   ├── 0001_initial.py
@@ -73,6 +86,7 @@
 │   │   ├── apps.py
 │   │   ├── forms.py
 │   │   ├── models.py
+│   │   ├── prellenado.py
 │   │   ├── urls.py
 │   │   └── views.py
 │   └── __init__.py
@@ -84,7 +98,10 @@
 ├── motor/
 │   ├── fuentes/
 │   │   ├── __init__.py
-│   │   └── base.py
+│   │   ├── base.py
+│   │   ├── raster.py
+│   │   ├── soilgrids.py
+│   │   └── worldcover.py
 │   ├── __init__.py
 │   ├── formatos_geo.py
 │   ├── geodesia.py
@@ -93,6 +110,7 @@
 │   ├── interpolacion.py
 │   ├── lluvia.py
 │   ├── sinteticos.py
+│   ├── textura.py
 │   └── unidades.py
 ├── scripts/
 │   ├── __init__.py
@@ -132,7 +150,8 @@
 │   │   ├── test_permisos.py
 │   │   └── test_usuarios.py
 │   ├── fixtures/
-│   │   └── openmeteo_lluvia_horaria.json
+│   │   ├── openmeteo_lluvia_horaria.json
+│   │   └── soilgrids_textura.json
 │   ├── grid/
 │   │   ├── test_grid.py
 │   │   └── test_sinteticos.py
@@ -145,17 +164,23 @@
 │   │   ├── test_formatos_geo.py
 │   │   ├── test_fuentes_base.py
 │   │   ├── test_geodesia.py
-│   │   └── test_interpolacion.py
+│   │   ├── test_interpolacion.py
+│   │   ├── test_soilgrids.py
+│   │   ├── test_textura.py
+│   │   └── test_worldcover.py
 │   ├── parcelas/
 │   │   ├── test_activa.py
 │   │   ├── test_importacion.py
 │   │   ├── test_parcela.py
 │   │   ├── test_punto.py
 │   │   └── test_vistas.py
+│   ├── reportes/
+│   │   └── test_reportes.py
 │   ├── scripts/
 │   │   ├── test_actualizar_tree.py
 │   │   └── test_videos_pendientes.py
 │   ├── suelos/
+│   │   ├── test_prellenado.py
 │   │   └── test_suelos.py
 │   └── unidades/
 │       └── test_unidades.py

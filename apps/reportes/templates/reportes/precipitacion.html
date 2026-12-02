@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block titulo %}Reporte de precipitación{% endblock %}
+
+{% block contenido %}
+<h1>Reporte de precipitación</h1>
+
+<form method="get" class="row g-3 align-items-end mb-4">
+  <div class="col-md-4">{% include "componentes/campo.html" with campo=form.estacion %}</div>
+  <div class="col-md-3">{% include "componentes/campo.html" with campo=form.desde %}</div>
+  <div class="col-md-3">{% include "componentes/campo.html" with campo=form.hasta %}</div>
+  <div class="col-md-2 mb-3"><button class="btn btn-success w-100" type="submit">Ver reporte</button></div>
+</form>
+
+{% if reporte %}
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <a class="btn btn-outline-danger" href="?{{ request.GET.urlencode }}&formato=pdf">Descargar PDF</a>
+  <a class="btn btn-outline-success" href="?{{ request.GET.urlencode }}&formato=xlsx">Descargar Excel</a>
+</div>
+
+<dl class="row">
+  {% for etiqueta, valor in reporte.metadatos %}
+  <dt class="col-sm-3">{{ etiqueta }}</dt><dd class="col-sm-9">{{ valor }}</dd>
+  {% endfor %}
+  {% for etiqueta, valor in reporte.resumen %}
+  <dt class="col-sm-3">{{ etiqueta }}</dt><dd class="col-sm-9">{{ valor }}</dd>
+  {% endfor %}
+</dl>
+
+{% if reporte.filas %}
+<div class="table-responsive">
+  <table class="table table-sm table-striped align-middle">
+    <thead><tr>{% for encabezado in reporte.encabezados %}<th>{{ encabezado }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for fila in reporte.filas %}
+      <tr>{% for valor in fila %}<td>{{ valor }}</td>{% endfor %}</tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="text-body-secondary">Sin eventos de lluvia para los filtros elegidos.</p>
+{% endif %}
+{% for nota in reporte.notas %}<p class="small fst-italic">{{ nota }}</p>{% endfor %}
+{% endif %}
+{% endblock %}

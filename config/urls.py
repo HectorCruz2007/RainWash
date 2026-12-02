@@ -10,6 +10,7 @@ urlpatterns = [
     path("cuentas/", include("apps.cuentas.urls")),
     path("lluvia/", include("apps.lluvia.urls")),
     path("parcelas/", include("apps.parcelas.urls")),
+    path("reportes/", include("apps.reportes.urls")),
     path("suelos/", include("apps.suelos.urls")),
     path("", login_required(TemplateView.as_view(template_name="inicio.html")), name="inicio"),
 ]
