@@ -60,9 +60,10 @@ cuánta escurre y dónde se acumula o erosiona.
 - `motor/grid.py`: clase `Grid`, la rejilla regular de elevaciones (z, dx, dy, origen,
   CRS y celdas sin dato), con paso en metros aunque el CRS sea geográfico y guardado en
   `.npz`.
-- `motor/sinteticos.py`: superficies con fórmula exacta (plano, paraboloide, silla y
-  colina gaussiana), con su gradiente y su Hessiana analíticos, para comprobar los
-  cálculos por diferencias finitas.
+- `motor/sinteticos.py`: superficies con fórmula exacta (`Plano`, `Paraboloide`,
+  `Silla` y `ColinaGaussiana`), con su gradiente y su Hessiana analíticos;
+  `muestrear()` las convierte en un `Grid` para comprobar los cálculos por diferencias
+  finitas.
 
 ## Tecnología
 
