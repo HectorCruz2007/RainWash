@@ -8,7 +8,8 @@
 │   │   ├── __init__.py
 │   │   ├── apps.py
 │   │   ├── forms.py
-│   │   └── models.py
+│   │   ├── models.py
+│   │   └── tablas.py
 │   ├── cuentas/
 │   │   ├── migrations/
 │   │   │   ├── 0001_initial.py
@@ -16,8 +17,11 @@
 │   │   ├── __init__.py
 │   │   ├── admin.py
 │   │   ├── apps.py
+│   │   ├── forms.py
 │   │   ├── models.py
-│   │   └── urls.py
+│   │   ├── permisos.py
+│   │   ├── urls.py
+│   │   └── views.py
 │   ├── lluvia/
 │   │   ├── migrations/
 │   │   │   ├── 0001_initial.py
@@ -46,9 +50,11 @@
 │   │   │   ├── 0002_punto.py
 │   │   │   └── __init__.py
 │   │   ├── __init__.py
+│   │   ├── activa.py
 │   │   ├── admin.py
 │   │   ├── apps.py
 │   │   ├── forms.py
+│   │   ├── importacion.py
 │   │   ├── models.py
 │   │   ├── urls.py
 │   │   └── views.py
@@ -80,9 +86,11 @@
 │   │   ├── __init__.py
 │   │   └── base.py
 │   ├── __init__.py
+│   ├── formatos_geo.py
 │   ├── geodesia.py
 │   ├── grid.py
 │   ├── hidrologia.py
+│   ├── interpolacion.py
 │   ├── lluvia.py
 │   ├── sinteticos.py
 │   └── unidades.py
@@ -98,9 +106,15 @@
 │   ├── componentes/
 │   │   ├── campo.html
 │   │   └── confirmar_borrado.html
+│   ├── cuentas/
+│   │   ├── contrasena_form.html
+│   │   ├── roles.html
+│   │   ├── usuario_form.html
+│   │   └── usuario_list.html
 │   ├── parcelas/
 │   │   ├── _form_punto.html
 │   │   ├── _mapa_puntos.html
+│   │   ├── importar.html
 │   │   ├── parcela_detail.html
 │   │   ├── parcela_form.html
 │   │   ├── parcela_list.html
@@ -114,7 +128,9 @@
 │   ├── comun/
 │   │   └── test_procedencia.py
 │   ├── cuentas/
-│   │   └── test_cuentas.py
+│   │   ├── test_cuentas.py
+│   │   ├── test_permisos.py
+│   │   └── test_usuarios.py
 │   ├── fixtures/
 │   │   └── openmeteo_lluvia_horaria.json
 │   ├── grid/
@@ -126,9 +142,13 @@
 │   │   ├── test_lluvia_app.py
 │   │   └── test_lluvia_motor.py
 │   ├── motor/
+│   │   ├── test_formatos_geo.py
 │   │   ├── test_fuentes_base.py
-│   │   └── test_geodesia.py
+│   │   ├── test_geodesia.py
+│   │   └── test_interpolacion.py
 │   ├── parcelas/
+│   │   ├── test_activa.py
+│   │   ├── test_importacion.py
 │   │   ├── test_parcela.py
 │   │   ├── test_punto.py
 │   │   └── test_vistas.py

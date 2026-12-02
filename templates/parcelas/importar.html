@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block titulo %}Importar archivo{% endblock %}
+
+{% block contenido %}
+<h1 class="h3 mb-3">Importar archivo <small class="text-secondary">· {{ parcela.nombre }}</small></h1>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      {% include "componentes/campo.html" with campo=form.archivo %}
+      <div class="form-check mb-3">
+        {{ form.reemplazar_poligono }}
+        <label class="form-check-label" for="{{ form.reemplazar_poligono.id_for_label }}">
+          {{ form.reemplazar_poligono.label }}
+        </label>
+        <div class="form-text">{{ form.reemplazar_poligono.help_text }}</div>
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-success" type="submit">Importar</button>
+        <a class="btn btn-outline-secondary" href="{{ url_cancelar }}">Cancelar</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-body small">
+        <h2 class="h6">Formatos que se aceptan</h2>
+        <p class="mb-2"><strong>CSV o Excel (.xlsx):</strong> una fila por punto, con estas columnas
+          (la descripción es opcional; el orden no importa):</p>
+        <pre class="bg-body-tertiary p-2 rounded mb-2">latitud,longitud,elevacion,descripcion
+19.000500,-98.999500,2240.5,Esquina norte
+19.000200,-98.999800,2238.0,Centro</pre>
+        <p class="mb-3 text-secondary">También se reconocen <code>lat</code>, <code>lon</code>,
+          <code>altura</code> o <code>z</code>. Los CSV pueden usar coma o punto y coma, y la
+          coma decimal de Excel en español.</p>
+        <p class="mb-1"><strong>GeoJSON, KML o KMZ</strong> (Google Earth): puntos y, como mucho,
+          un polígono, que se usa como borde de la parcela.</p>
+        <ul class="mb-0 text-secondary">
+          <li>En GeoJSON, la elevación es la tercera coordenada o la propiedad <code>elevacion</code>.</li>
+          <li>En KML, Google Earth guarda una altitud aunque no la use: solo cuenta si el punto
+            tiene <code>altitudeMode</code> absoluto, o un dato <code>elevacion</code>.</li>
+          <li>Si una fila tiene un error, no se importa nada y se indica qué corregir.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

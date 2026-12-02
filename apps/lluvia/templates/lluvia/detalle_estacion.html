@@ -8,11 +8,13 @@
     <h1 class="mb-0">{{ estacion.nombre }}</h1>
     <div class="text-body-secondary">{{ estacion.parcela|default:"Sin parcela" }}</div>
   </div>
+  {% if puede_editar %}
   <div class="d-flex gap-2">
     <a class="btn btn-outline-success" href="{% url 'lluvia:nuevo_evento' %}?estacion={{ estacion.pk }}">Nuevo evento</a>
     <a class="btn btn-outline-secondary" href="{% url 'lluvia:importar_eventos' %}?estacion={{ estacion.pk }}">Importar archivo</a>
     <a class="btn btn-outline-primary" href="{% url 'lluvia:importar_openmeteo' estacion.pk %}">Open-Meteo</a>
   </div>
+  {% endif %}
 </div>
 
 <dl class="row">

@@ -7,6 +7,8 @@ from django.urls import reverse_lazy
 from django.views import View
 from django.views.generic import CreateView, DetailView, ListView
 
+from apps.cuentas.permisos import PuedeRegistrarMixin
+
 from .forms import EstacionForm, EventoLluviaForm, ImportarEventosForm
 from .importacion import importar_eventos
 from .models import Estacion, EventoLluvia
@@ -18,6 +20,9 @@ class EstacionesVisiblesMixin(LoginRequiredMixin):
 
     def estaciones_visibles(self):
         return Estacion.objects.visibles_para(self.request.user)
+
+    def estaciones_editables(self):
+        return Estacion.objects.editables_para(self.request.user)
 
 
 class UsuarioEnFormularioMixin:
@@ -38,11 +43,20 @@ class EstacionListView(EstacionesVisiblesMixin, ListView):
         return self.estaciones_visibles()
 
 
-class EstacionCreateView(UsuarioEnFormularioMixin, LoginRequiredMixin, CreateView):
+class EstacionCreateView(
+    LoginRequiredMixin, PuedeRegistrarMixin, UsuarioEnFormularioMixin, CreateView
+):
     model = Estacion
     form_class = EstacionForm
     template_name = "lluvia/formulario_estacion.html"
     success_url = reverse_lazy("lluvia:estaciones")
+
+    def get_initial(self):
+        inicial = super().get_initial()
+        activa = self.request.session.get("parcela_activa")
+        if activa:
+            inicial["parcela"] = activa
+        return inicial
 
     def form_valid(self, form):
         form.instance.propietario = self.request.user
@@ -69,11 +83,14 @@ class EstacionDetailView(EstacionesVisiblesMixin, DetailView):
         if anio:
             eventos = eventos.filter(inicio__year=anio)
         contexto["eventos"] = eventos
+        contexto["puede_editar"] = self.estaciones_editables().filter(pk=self.object.pk).exists()
         contexto["filtros"] = {"dia": dia or "", "mes": mes or "", "anio": anio or ""}
         return contexto
 
 
-class EventoCreateView(UsuarioEnFormularioMixin, LoginRequiredMixin, CreateView):
+class EventoCreateView(
+    LoginRequiredMixin, PuedeRegistrarMixin, UsuarioEnFormularioMixin, CreateView
+):
     model = EventoLluvia
     form_class = EventoLluviaForm
     template_name = "lluvia/formulario_evento.html"
@@ -89,7 +106,7 @@ class EventoCreateView(UsuarioEnFormularioMixin, LoginRequiredMixin, CreateView)
         return reverse_lazy("lluvia:detalle_estacion", args=[self.object.estacion_id])
 
 
-class ImportarEventosView(LoginRequiredMixin, View):
+class ImportarEventosView(LoginRequiredMixin, PuedeRegistrarMixin, View):
     template_name = "lluvia/importar_eventos.html"
 
     def get(self, request):
@@ -118,11 +135,11 @@ class ImportarOpenMeteoView(EstacionesVisiblesMixin, View):
     template_name = "lluvia/importar_openmeteo.html"
 
     def get(self, request, pk):
-        estacion = get_object_or_404(self.estaciones_visibles(), pk=pk)
+        estacion = get_object_or_404(self.estaciones_editables(), pk=pk)
         return render(request, self.template_name, {"estacion": estacion})
 
     def post(self, request, pk):
-        estacion = get_object_or_404(self.estaciones_visibles(), pk=pk)
+        estacion = get_object_or_404(self.estaciones_editables(), pk=pk)
         try:
             inicio = datetime.strptime(request.POST["inicio"], "%Y-%m-%d").date()
             fin = datetime.strptime(request.POST["fin"], "%Y-%m-%d").date()

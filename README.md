@@ -27,7 +27,6 @@ cuánta escurre y dónde se acumula o erosiona.
   guarda con un aviso.
 - Validación de coordenadas, elevaciones y polígonos (RF-01.8): rangos posibles en la
   Tierra, al menos 3 vértices distintos y bordes que no se cruzan.
-- Cada usuario ve solo sus parcelas; el administrador ve todas.
 - `motor/fuentes/base.py`: cliente HTTP para las fuentes externas, con tiempo límite,
   reintentos, intervalo mínimo entre consultas y caché en `datos_cache/`.
 
@@ -65,13 +64,39 @@ cuánta escurre y dónde se acumula o erosiona.
   `muestrear()` las convierte en un `Grid` para comprobar los cálculos por diferencias
   finitas.
 
+**Día 3 (A):** importación, parcela activa, usuarios y DEM.
+
+- Importar a una parcela puntos desde CSV o Excel y puntos o su polígono desde GeoJSON,
+  KML o KMZ de Google Earth (RF-01.3). Acepta CSV con punto y coma y coma decimal; si una
+  fila tiene un error, no se guarda nada y se indica qué corregir.
+- Parcela activa (RF-01.9): se elige en la barra de navegación, se guarda en la sesión y
+  se usa como valor inicial al registrar suelos y estaciones de lluvia.
+- Administración de usuarios y contraseñas (RF-11.2) y permisos por rol (RF-11.3): el
+  administrador crea cuentas, asigna roles, desactiva cuentas y asigna contraseñas; cada
+  usuario cambia la suya. La página "Roles y permisos" resume lo que hace cada rol.
+- `motor/interpolacion.py` (RF-02.3): genera el DEM de una parcela a partir de sus
+  puntos con un spline de placa delgada, en metros y recortado al polígono.
+
 ## Tecnología
 
 Python 3.12, Django 5.2 y SQLite en desarrollo. El historial de cambios usa
-django-simple-history. Los cálculos geográficos usan pyproj y
-shapely, y las descargas, requests. Las pruebas usan pytest y el estilo se revisa con
-ruff. La interfaz usa Bootstrap 5, y los mapas, Leaflet con Leaflet-Geoman para dibujar.
+django-simple-history. Los cálculos geográficos usan pyproj y shapely; la interpolación,
+scipy; los archivos KML se leen con defusedxml, y las descargas usan requests. Las
+pruebas usan pytest y el estilo se revisa con ruff. La interfaz usa Bootstrap 5, y los mapas, Leaflet con Leaflet-Geoman para dibujar.
 Los mapas necesitan internet para cargar Leaflet y los mosaicos de OpenStreetMap.
+
+## Roles y permisos
+
+| Rol | Ve | Registra | Edita datos de otros | Administra usuarios |
+| --- | --- | --- | --- | --- |
+| Administrador | Todo | Sí | Sí | Sí |
+| Técnico agrícola | Todo | Sí | Sí | No |
+| Analista hidrológico | Todo | No | No | No |
+| Productor agrícola | Solo lo suyo | Sí, a su nombre | No | No |
+| Usuario de consulta | Todo | No | No | No |
+
+La matriz está en `apps/cuentas/models.py` y las vistas la consultan con
+`usuario.ve_todo`, `usuario.puede_registrar` y `usuario.puede_editar(propietario_id)`.
 
 ## Puesta en marcha
 
@@ -162,6 +187,8 @@ La estructura completa está en `tree.txt`. Cada carpeta tiene un responsable:
 | `apps/suelos/` | C | Suelos, cultivo y cobertura (RF-03) |
 | `motor/` | A, B y C | Cálculo en Python puro, un módulo por responsable |
 | `motor/geodesia.py` | A | Validación de ubicaciones y superficie por el teorema de Green |
+| `motor/interpolacion.py` | A | DEM a partir de puntos (spline de placa delgada) |
+| `motor/formatos_geo.py` | A | Lectura de GeoJSON, KML y KMZ |
 | `motor/fuentes/` | A, B y C | Conectores a fuentes externas; `base.py` (A) es el cliente común |
 | `templates/` | A | Plantilla base, `base_mapa.html` y componentes reutilizables |
 | `static/js/` | A | `mapa_base.js` (mapa común) y `parcelas.js` |

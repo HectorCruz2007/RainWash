@@ -98,17 +98,24 @@ def validar_poligono(anillos):
     return poligono
 
 
+def crs_local(longitud_centro, latitud_centro):
+    """Definición PROJ de la proyección azimutal de Lambert de área igual, en metros,
+    centrada en la posición dada. Sirve para guardar en qué sistema está un Grid."""
+    return (
+        f"+proj=laea +lat_0={latitud_centro} +lon_0={longitud_centro} "
+        "+x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs"
+    )
+
+
 def proyeccion_local(longitud_centro, latitud_centro):
     """Transformador de grados a metros con una proyección azimutal de Lambert de área igual.
 
     Al estar centrada en la parcela, conserva las áreas y deforma muy poco las distancias,
     así que en el plano (x, y) resultante se puede integrar como en el plano cartesiano.
     """
-    destino = (
-        f"+proj=laea +lat_0={latitud_centro} +lon_0={longitud_centro} "
-        "+x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs"
+    return Transformer.from_crs(
+        "EPSG:4326", crs_local(longitud_centro, latitud_centro), always_xy=True
     )
-    return Transformer.from_crs("EPSG:4326", destino, always_xy=True)
 
 
 def area_green(xs, ys):

@@ -16,7 +16,9 @@ pytestmark = pytest.mark.django_db
 
 @pytest.fixture
 def usuario(django_user_model):
-    return django_user_model.objects.create_user("ana", password="clave-de-prueba-123")
+    return django_user_model.objects.create_user(
+        "ana", password="clave-de-prueba-123", rol="productor"
+    )
 
 
 @pytest.fixture
@@ -165,7 +167,7 @@ def test_open_meteo_no_duplica_si_se_importa_dos_veces(estacion):
 
 
 def test_cada_usuario_ve_solo_sus_estaciones(client, django_user_model, estacion):
-    intruso = django_user_model.objects.create_user("intruso")
+    intruso = django_user_model.objects.create_user("intruso", rol="productor")
     client.force_login(intruso)
     assert list(client.get(reverse("lluvia:estaciones")).context["estaciones"]) == []
     detalle = reverse("lluvia:detalle_estacion", args=[estacion.pk])
@@ -175,7 +177,7 @@ def test_cada_usuario_ve_solo_sus_estaciones(client, django_user_model, estacion
 
 
 def test_no_se_registran_eventos_en_estaciones_ajenas(client, django_user_model, estacion):
-    client.force_login(django_user_model.objects.create_user("intruso"))
+    client.force_login(django_user_model.objects.create_user("intruso", rol="productor"))
     respuesta = client.post(reverse("lluvia:nuevo_evento"), {
         "estacion": estacion.pk, "inicio": "2026-06-01T10:00", "fin": "2026-06-01T11:00",
         "precipitacion_mm": "12", "intensidad_mm_h": "12", "duracion_horas": "1",

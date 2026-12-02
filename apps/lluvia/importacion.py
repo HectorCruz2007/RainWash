@@ -1,13 +1,12 @@
 """Importación de eventos de lluvia desde CSV o Excel (RF-04)."""
 
-import csv
 from datetime import datetime
-from io import StringIO
 
 from django.core.exceptions import ValidationError
 from django.utils.dateparse import parse_datetime
 
 from apps.comun.models import Origen
+from apps.comun.tablas import leer_tabla
 
 from .models import EventoLluvia
 
@@ -23,46 +22,7 @@ COLUMNAS_REQUERIDAS = {
 def importar_eventos(estacion, archivo):
     """Importa eventos desde un CSV o XLSX y los asocia a una estación."""
     nombre = (getattr(archivo, "name", "") or "").lower()
-    if nombre.endswith(".csv"):
-        filas = _leer_csv(archivo)
-    elif nombre.endswith(".xlsx"):
-        filas = _leer_xlsx(archivo)
-    else:
-        raise ValidationError("El archivo debe ser CSV o XLSX.")
-    return _guardar_filas(estacion, filas, nombre)
-
-
-def _leer_csv(archivo):
-    archivo.seek(0)
-    contenido = archivo.read()
-    if isinstance(contenido, bytes):
-        contenido = contenido.decode("utf-8-sig")
-    lector = csv.DictReader(StringIO(contenido))
-    return list(lector), lector.fieldnames or []
-
-
-def _leer_xlsx(archivo):
-    from openpyxl import load_workbook
-
-    archivo.seek(0)
-    libro = load_workbook(archivo, read_only=True, data_only=True)
-    hoja = libro.active
-    filas = list(hoja.iter_rows(values_only=True))
-    libro.close()
-    if not filas:
-        return [], []
-    encabezados = [str(celda).strip() if celda is not None else "" for celda in filas[0]]
-    registros = []
-    for fila in filas[1:]:
-        if all(celda is None or str(celda).strip() == "" for celda in fila):
-            continue
-        registro = {}
-        for indice, encabezado in enumerate(encabezados):
-            if not encabezado:
-                continue
-            registro[encabezado] = fila[indice] if indice < len(fila) else None
-        registros.append(registro)
-    return registros, encabezados
+    return _guardar_filas(estacion, leer_tabla(archivo), nombre)
 
 
 def _guardar_filas(estacion, datos, nombre_archivo):

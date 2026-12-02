@@ -26,7 +26,7 @@ class EstacionForm(forms.ModelForm):
 
     def __init__(self, *args, usuario, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["parcela"].queryset = Parcela.objects.visibles_para(usuario)
+        self.fields["parcela"].queryset = Parcela.objects.editables_para(usuario)
 
     def clean(self):
         limpios = super().clean()
@@ -58,7 +58,7 @@ class EventoLluviaForm(forms.ModelForm):
 
     def __init__(self, *args, usuario, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["estacion"].queryset = Estacion.objects.visibles_para(usuario)
+        self.fields["estacion"].queryset = Estacion.objects.editables_para(usuario)
 
     def clean(self):
         limpios = super().clean()
@@ -77,4 +77,4 @@ class ImportarEventosForm(forms.Form):
 
     def __init__(self, *args, usuario, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["estacion"].queryset = Estacion.objects.visibles_para(usuario)
+        self.fields["estacion"].queryset = Estacion.objects.editables_para(usuario)

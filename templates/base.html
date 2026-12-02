@@ -23,16 +23,46 @@
           <li class="nav-item"><a class="nav-link" href="{% url 'inicio' %}">Inicio</a></li>
           <li class="nav-item"><a class="nav-link" href="{% url 'lluvia:estaciones' %}">Lluvia</a></li>
           <li class="nav-item"><a class="nav-link" href="{% url 'parcelas:lista' %}">Parcelas</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'suelos:lista' %}">Suelos</a></li>
+          {% if user.es_administrador %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'usuarios' %}">Usuarios</a></li>
+          {% endif %}
           {% if user.is_staff %}
           <li class="nav-item"><a class="nav-link" href="{% url 'admin:index' %}">Administración</a></li>
           {% endif %}
         </ul>
-        <span class="navbar-text me-3">{{ user.username }} · {{ user.get_rol_display }}</span>
-        {# Django solo cierra la sesión con POST, por eso es un formulario y no un enlace. #}
-        <form method="post" action="{% url 'logout' %}">
+        {# Parcela activa (RF-01.9): la que se usa para analizar y como valor inicial. #}
+        <form method="post" action="{% url 'parcelas:elegir_activa' %}" class="d-flex me-3 my-2 my-md-0">
           {% csrf_token %}
-          <button class="btn btn-outline-light btn-sm" type="submit">Cerrar sesión</button>
+          <input type="hidden" name="siguiente" value="{{ request.get_full_path }}">
+          <label class="visually-hidden" for="parcela-activa">Parcela activa</label>
+          <select class="form-select form-select-sm" id="parcela-activa" name="parcela"
+                  onchange="this.form.submit()" title="Parcela activa">
+            <option value="">Sin parcela activa</option>
+            {% for opcion in parcelas_para_elegir %}
+            <option value="{{ opcion.pk }}" {% if opcion.pk == parcela_activa.pk %}selected{% endif %}>{{ opcion.nombre }}</option>
+            {% endfor %}
+          </select>
+          <noscript><button class="btn btn-light btn-sm ms-1" type="submit">Usar</button></noscript>
         </form>
+        <div class="dropdown">
+          <button class="btn btn-outline-light btn-sm dropdown-toggle" type="button"
+                  data-bs-toggle="dropdown" aria-expanded="false">
+            {{ user.username }} · {{ user.get_rol_display }}
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="{% url 'mi_contrasena' %}">Cambiar mi contraseña</a></li>
+            <li><a class="dropdown-item" href="{% url 'roles' %}">Roles y permisos</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li>
+              {# Django solo cierra la sesión con POST, por eso es un formulario y no un enlace. #}
+              <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button class="dropdown-item" type="submit">Cerrar sesión</button>
+              </form>
+            </li>
+          </ul>
+        </div>
       </div>
       {% endif %}
     </div>

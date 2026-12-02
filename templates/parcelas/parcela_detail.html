@@ -5,17 +5,31 @@
 
 {% block contenido %}
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <h1 class="h3 mb-0">{{ parcela.nombre }}</h1>
+  <h1 class="h3 mb-0">
+    {{ parcela.nombre }}
+    {% if parcela.pk == parcela_activa.pk %}<span class="badge text-bg-primary fs-6 align-middle">Parcela activa</span>{% endif %}
+  </h1>
   <div class="d-flex gap-2">
+    {% if parcela.pk != parcela_activa.pk %}
+    <form method="post" action="{% url 'parcelas:elegir_activa' %}">
+      {% csrf_token %}
+      <input type="hidden" name="parcela" value="{{ parcela.pk }}">
+      <input type="hidden" name="siguiente" value="{{ request.get_full_path }}">
+      <button class="btn btn-primary" type="submit">Usar para analizar</button>
+    </form>
+    {% endif %}
+    {% if puede_editar %}
     <a class="btn btn-outline-success" href="{% url 'parcelas:editar' parcela.pk %}">Editar parcela</a>
+    <a class="btn btn-outline-secondary" href="{% url 'parcelas:importar' parcela.pk %}">Importar archivo</a>
     <a class="btn btn-outline-danger" href="{% url 'parcelas:borrar' parcela.pk %}">Borrar</a>
+    {% endif %}
   </div>
 </div>
 
 {% if not parcela.geometria %}
 <div class="alert alert-warning">
   Esta parcela todavía no tiene polígono.
-  <a href="{% url 'parcelas:editar' parcela.pk %}">Edítala para dibujarlo</a> y calcular su superficie.
+  {% if puede_editar %}<a href="{% url 'parcelas:editar' parcela.pk %}">Edítala para dibujarlo</a> y calcular su superficie.{% endif %}
 </div>
 {% endif %}
 
@@ -44,6 +58,7 @@
       </div>
     </div>
 
+    {% if puede_editar %}
     <div class="card">
       <div class="card-body">
         <h2 class="h6 card-title">Agregar punto</h2>
@@ -51,6 +66,7 @@
         {% include "parcelas/_form_punto.html" with accion=accion url_cancelar=None %}
       </div>
     </div>
+    {% endif %}
   </div>
 </div>
 
@@ -86,8 +102,10 @@
         </td>
         <td>{{ punto.descripcion }}</td>
         <td class="text-end text-nowrap">
+          {% if puede_editar %}
           <a class="btn btn-sm btn-outline-secondary" href="{% url 'parcelas:editar_punto' parcela.pk punto.pk %}">Editar</a>
           <a class="btn btn-sm btn-outline-danger" href="{% url 'parcelas:borrar_punto' parcela.pk punto.pk %}">Borrar</a>
+          {% endif %}
         </td>
       </tr>
       {% endfor %}
@@ -95,7 +113,7 @@
   </table>
 </div>
 {% else %}
-<p class="text-secondary">Todavía no hay puntos. Haz clic en el mapa y escribe la elevación para agregar el primero.</p>
+<p class="text-secondary">Todavía no hay puntos.{% if puede_editar %} Haz clic en el mapa y escribe la elevación para agregar el primero.{% endif %}</p>
 {% endif %}
 {% endwith %}
 {% endblock %}

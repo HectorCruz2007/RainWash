@@ -6,7 +6,9 @@
 {% block contenido %}
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h1 class="h3 mb-0">Parcelas</h1>
+  {% if user.puede_registrar %}
   <a class="btn btn-success" href="{% url 'parcelas:crear' %}">Registrar parcela</a>
+  {% endif %}
 </div>
 
 {% if parcelas %}
@@ -26,7 +28,10 @@
     <tbody>
       {% for parcela in parcelas %}
       <tr>
-        <td><a href="{{ parcela.get_absolute_url }}">{{ parcela.nombre }}</a></td>
+        <td>
+          <a href="{{ parcela.get_absolute_url }}">{{ parcela.nombre }}</a>
+          {% if parcela.pk == parcela_activa.pk %}<span class="badge text-bg-primary ms-1">Activa</span>{% endif %}
+        </td>
         {% if muestra_propietario %}<td>{{ parcela.propietario }}</td>{% endif %}
         <td class="text-end">{{ parcela.superficie_declarada_ha|floatformat:2|default:"—" }}</td>
         <td class="text-end">
@@ -45,7 +50,8 @@
 {{ mapa|json_script:"datos-mapa" }}
 {% else %}
 <div class="alert alert-info">
-  Todavía no hay parcelas. Registra la primera y dibuja su polígono en el mapa.
+  Todavía no hay parcelas.
+  {% if user.puede_registrar %}Registra la primera y dibuja su polígono en el mapa.{% endif %}
 </div>
 {% endif %}
 {% endblock %}

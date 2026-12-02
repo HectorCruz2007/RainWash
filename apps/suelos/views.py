@@ -2,6 +2,8 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
+from apps.cuentas.permisos import PuedeRegistrarMixin, exigir_edicion
+
 from .forms import SueloForm
 from .models import Suelo
 
@@ -25,6 +27,14 @@ class SueloListView(SuelosVisiblesMixin, ListView):
     template_name = "suelos/lista.html"
     context_object_name = "suelos"
 
+    def get_context_data(self, **contexto):
+        contexto = super().get_context_data(**contexto)
+        # Para mostrar "Editar" solo en las filas que el rol permite modificar.
+        contexto["editables"] = set(
+            Suelo.objects.editables_para(self.request.user).values_list("pk", flat=True)
+        )
+        return contexto
+
 
 class SueloDetailView(SuelosVisiblesMixin, DetailView):
     model = Suelo
@@ -33,14 +43,24 @@ class SueloDetailView(SuelosVisiblesMixin, DetailView):
     def get_context_data(self, **contexto):
         contexto = super().get_context_data(**contexto)
         contexto["historial"] = self.object.history.all()
+        contexto["puede_editar"] = self.request.user.puede_editar(
+            self.object.parcela.propietario_id
+        )
         return contexto
 
 
-class SueloCreateView(FormularioSueloMixin, CreateView):
+class SueloCreateView(PuedeRegistrarMixin, FormularioSueloMixin, CreateView):
     model = Suelo
     form_class = SueloForm
     template_name = "suelos/formulario.html"
     success_url = reverse_lazy("suelos:lista")
+
+    def get_initial(self):
+        inicial = super().get_initial()
+        activa = self.request.session.get("parcela_activa")
+        if activa:
+            inicial["parcela"] = activa
+        return inicial
 
 
 class SueloUpdateView(FormularioSueloMixin, UpdateView):
@@ -48,3 +68,8 @@ class SueloUpdateView(FormularioSueloMixin, UpdateView):
     form_class = SueloForm
     template_name = "suelos/formulario.html"
     success_url = reverse_lazy("suelos:lista")
+
+    def get_object(self, queryset=None):
+        suelo = super().get_object(queryset)
+        exigir_edicion(self.request.user, suelo.parcela.propietario_id)
+        return suelo

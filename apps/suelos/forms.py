@@ -36,8 +36,8 @@ class SueloForm(forms.ModelForm):
 
     def __init__(self, *args, usuario, **kwargs):
         super().__init__(*args, **kwargs)
-        # Solo se puede elegir entre las parcelas que el usuario puede ver.
-        self.fields["parcela"].queryset = Parcela.objects.visibles_para(usuario)
+        # Solo se puede elegir entre las parcelas que el usuario puede modificar.
+        self.fields["parcela"].queryset = Parcela.objects.editables_para(usuario)
 
     def clean(self):
         limpios = super().clean()

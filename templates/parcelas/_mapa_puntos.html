@@ -7,6 +7,6 @@ formulario de punto de la misma página. Necesita "mapa" en el contexto (datos_m
   <span class="badge rounded-pill text-bg-success">&nbsp;</span> dentro de la parcela
   <span class="badge rounded-pill text-bg-warning ms-2">&nbsp;</span> fuera de la parcela
   <span class="badge rounded-pill text-bg-secondary ms-2">&nbsp;</span> la parcela aún no tiene polígono
-  · Haz clic en el mapa para tomar la latitud y la longitud.
+  {% if puede_editar or form %}· Haz clic en el mapa para tomar la latitud y la longitud.{% endif %}
 </div>
 {{ mapa|json_script:"datos-mapa" }}
