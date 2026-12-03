@@ -103,6 +103,7 @@
 │   │   ├── soilgrids.py
 │   │   └── worldcover.py
 │   ├── __init__.py
+│   ├── flujo.py
 │   ├── formatos_geo.py
 │   ├── geodesia.py
 │   ├── grid.py
@@ -153,6 +154,8 @@
 │   ├── fixtures/
 │   │   ├── openmeteo_lluvia_horaria.json
 │   │   └── soilgrids_textura.json
+│   ├── flujo/
+│   │   └── test_flujo.py
 │   ├── grid/
 │   │   ├── test_grid.py
 │   │   └── test_sinteticos.py
