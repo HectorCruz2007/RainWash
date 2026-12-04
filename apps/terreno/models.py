@@ -1,6 +1,7 @@
 """Modelos de elevación del terreno de una parcela (RF-02)."""
 
 from functools import cached_property
+from io import BytesIO
 
 import numpy as np
 from django.db import models
@@ -95,3 +96,47 @@ class ModeloElevacion(ProcedenciaMixin):
     def grid(self) -> Grid:
         """La rejilla de elevaciones (se lee una sola vez por instancia)."""
         return Grid.desde_bytes(self.datos)
+
+
+class AnalisisTopografico(ProcedenciaMixin):
+    """Pendiente, dirección y acumulación de flujo, cauces y depresiones de un DEM (RF-05).
+
+    Las matrices se guardan juntas en `datos` (.npz) y las rutas en GeoJSON, en longitud
+    y latitud, para dibujarlas sobre el mapa sin recalcular. Los demás campos son el
+    resumen que se muestra en la página.
+    """
+
+    modelo_elevacion = models.ForeignKey(
+        ModeloElevacion, on_delete=models.CASCADE, related_name="analisis"
+    )
+    umbral_celdas = models.PositiveIntegerField(
+        "umbral de cauce (celdas)",
+        help_text="Celdas que deben drenar a una celda para considerarla cauce.",
+    )
+    pendiente_media_pct = models.FloatField("pendiente media (%)")
+    pendiente_maxima_pct = models.FloatField("pendiente máxima (%)")
+    acumulacion_maxima = models.FloatField("acumulación máxima (celdas)")
+    celdas_de_cauce = models.PositiveIntegerField()
+    convergencias = models.PositiveIntegerField("puntos de convergencia")
+    area_depresiones_m2 = models.FloatField("área de depresiones (m²)")
+    volumen_depresiones_m3 = models.FloatField("volumen de depresiones (m³)")
+    profundidad_maxima_m = models.FloatField("profundidad máxima de depresión (m)")
+    rutas = models.JSONField(
+        null=True, blank=True, help_text="GeoJSON con rutas y puntos de concentración."
+    )
+    datos = models.BinaryField(editable=False)
+    creado = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-creado", "-id"]
+        verbose_name = "análisis topográfico"
+        verbose_name_plural = "análisis topográficos"
+
+    def __str__(self):
+        return f"Análisis de {self.modelo_elevacion.nombre} ({self.creado:%Y-%m-%d %H:%M})"
+
+    @cached_property
+    def matrices(self) -> dict:
+        """pendiente_pct, direccion, acumulacion, cauces y profundidad_depresiones."""
+        with np.load(BytesIO(bytes(self.datos)), allow_pickle=False) as archivo:
+            return {nombre: archivo[nombre] for nombre in archivo.files}

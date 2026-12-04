@@ -2,14 +2,15 @@ import logging
 
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.shortcuts import redirect
+from django.shortcuts import get_object_or_404, redirect
+from django.views import View
 from django.views.generic import DetailView, FormView, ListView
 
-from apps.cuentas.permisos import PuedeRegistrarMixin
+from apps.cuentas.permisos import PuedeRegistrarMixin, exigir_edicion
 from apps.parcelas.activa import CLAVE_SESION
 
-from . import servicios
-from .forms import DescargarDEMForm, ImportarGeoTIFFForm
+from . import analisis, servicios
+from .forms import AnalizarForm, DescargarDEMForm, GenerarDesdePuntosForm, ImportarGeoTIFFForm
 from .models import ModeloElevacion
 
 logger = logging.getLogger(__name__)
@@ -38,7 +39,39 @@ class ModeloElevacionDetailView(ModelosVisiblesMixin, DetailView):
         contexto = super().get_context_data(**contexto)
         # Tamaño de celda en metros, aunque el DEM esté en grados (EPSG:4326)
         contexto["paso_m"] = self.object.grid.paso_en_metros()
+        contexto["analisis"] = self.object.analisis.first()
+        contexto["puede_editar"] = self.request.user.puede_editar(
+            self.object.parcela.propietario_id
+        )
+        contexto["form_analisis"] = AnalizarForm(
+            initial={"umbral_celdas": analisis.umbral_sugerido(self.object)}
+        )
+        if contexto["analisis"]:
+            contexto["datos_mapa"] = {
+                "parcela": self.object.parcela.geometria,
+                "rutas": contexto["analisis"].rutas,
+            }
         return contexto
+
+
+class AnalizarView(LoginRequiredMixin, View):
+    """Calcula el análisis topográfico de un DEM (RF-05) y vuelve a su página."""
+
+    def post(self, request, pk):
+        modelo = get_object_or_404(ModeloElevacion.objects.visibles_para(request.user), pk=pk)
+        exigir_edicion(request.user, modelo.parcela.propietario_id)
+        form = AnalizarForm(request.POST)
+        if form.is_valid():
+            resultado = analisis.analizar(modelo, form.cleaned_data["umbral_celdas"])
+            messages.success(
+                request,
+                f"Análisis terminado: {resultado.celdas_de_cauce} celdas de cauce y "
+                f"{resultado.convergencias} "
+                f"{'punto' if resultado.convergencias == 1 else 'puntos'} de convergencia.",
+            )
+        else:
+            messages.error(request, "El umbral debe ser un número entero mayor que cero.")
+        return redirect("terreno:detalle", pk=modelo.pk)
 
 
 class _FormularioDeParcelaMixin(LoginRequiredMixin, PuedeRegistrarMixin):
@@ -115,3 +148,22 @@ class DescargarDEMView(_FormularioDeParcelaMixin, FormView):
         else:
             return self._terminar(modelo)
         return self.form_invalid(form)
+
+
+class GenerarDesdePuntosView(_FormularioDeParcelaMixin, FormView):
+    """Botón "Generar DEM desde puntos": interpola los puntos de la parcela (RF-02.3)."""
+
+    form_class = GenerarDesdePuntosForm
+    template_name = "terreno/generar.html"
+
+    def form_valid(self, form):
+        try:
+            modelo = analisis.generar_desde_puntos(
+                form.cleaned_data["parcela"],
+                paso_m=form.cleaned_data["paso_m"],
+                nombre=form.cleaned_data["nombre"] or None,
+            )
+        except ValueError as error:  # DatosInsuficientes o un tamaño de celda inválido
+            form.add_error(None, str(error))
+            return self.form_invalid(form)
+        return self._terminar(modelo)
