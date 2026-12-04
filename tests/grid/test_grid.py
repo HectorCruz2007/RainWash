@@ -75,6 +75,25 @@ def test_paso_en_metros_geografico():
     assert dy_m == pytest.approx(110.574)
 
 
+def test_a_bytes_y_desde_bytes_conservan_todo():
+    original = crear_grid(nodata=-9999.0)
+    copia = Grid.desde_bytes(original.a_bytes())
+    np.testing.assert_array_equal(copia.z, original.z)
+    assert (copia.dx, copia.dy, copia.origen) == (
+        original.dx,
+        original.dy,
+        original.origen,
+    )
+    assert (copia.crs, copia.nodata) == (original.crs, original.nodata)
+
+
+def test_desde_bytes_acepta_memoryview():
+    # Algunas bases de datos devuelven los campos binarios como memoryview
+    original = crear_grid()
+    copia = Grid.desde_bytes(memoryview(original.a_bytes()))
+    np.testing.assert_array_equal(copia.z, original.z)
+
+
 @pytest.mark.parametrize("nodata", [np.nan, -9999.0])
 def test_guardar_y_cargar(tmp_path, nodata):
     original = crear_grid(nodata=nodata)

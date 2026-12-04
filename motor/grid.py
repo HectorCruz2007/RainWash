@@ -8,7 +8,9 @@ Convenciones:
 """
 
 from dataclasses import dataclass
+from io import BytesIO
 from pathlib import Path
+from typing import BinaryIO
 
 import numpy as np
 
@@ -81,25 +83,38 @@ class Grid:
         dy_m = METROS_POR_GRADO_LAT * self.dy
         return float(dx_m), float(dy_m)
 
+    def _campos(self) -> dict:
+        return {
+            "z": self.z,
+            "dx": self.dx,
+            "dy": self.dy,
+            "origen": np.array(self.origen),
+            "crs": self.crs,
+            "nodata": self.nodata,
+        }
+
     def guardar(self, ruta: str | Path) -> Path:
         """Guarda la rejilla en un archivo .npz y devuelve su ruta."""
         ruta = Path(ruta)
         if ruta.suffix != ".npz":
             ruta = ruta.with_name(ruta.name + ".npz")
         ruta.parent.mkdir(parents=True, exist_ok=True)
-        np.savez_compressed(
-            ruta,
-            z=self.z,
-            dx=self.dx,
-            dy=self.dy,
-            origen=np.array(self.origen),
-            crs=self.crs,
-            nodata=self.nodata,
-        )
+        np.savez_compressed(ruta, **self._campos())
         return ruta
 
+    def a_bytes(self) -> bytes:
+        """El contenido de un .npz en memoria, para guardarlo en una base de datos."""
+        buffer = BytesIO()
+        np.savez_compressed(buffer, **self._campos())
+        return buffer.getvalue()
+
     @classmethod
-    def cargar(cls, ruta: str | Path) -> "Grid":
+    def desde_bytes(cls, datos: bytes) -> "Grid":
+        """Reconstruye una rejilla guardada con a_bytes()."""
+        return cls.cargar(BytesIO(bytes(datos)))
+
+    @classmethod
+    def cargar(cls, ruta: "str | Path | BinaryIO") -> "Grid":
         """Reconstruye una rejilla guardada con guardar()."""
         with np.load(ruta, allow_pickle=False) as datos:
             return cls(
