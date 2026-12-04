@@ -3,6 +3,7 @@
 from pathlib import Path
 
 from django import forms
+from django.db.models import Count
 
 from apps.parcelas.models import Parcela
 
@@ -79,3 +80,35 @@ class DescargarDEMForm(_ConEstiloBootstrap):
         self.fields["parcela"].queryset = Parcela.objects.editables_para(
             usuario
         ).exclude(geometria=None)
+
+
+class AnalizarForm(_ConEstiloBootstrap):
+    umbral_celdas = forms.IntegerField(
+        label="Umbral de cauce (celdas)",
+        min_value=1,
+        required=False,
+        help_text="Celdas que deben drenar a una celda para marcarla como cauce. "
+        "Vacío: 5 % de las celdas.",
+    )
+
+
+class GenerarDesdePuntosForm(_ConEstiloBootstrap):
+    parcela = forms.ModelChoiceField(Parcela.objects.none(), label="Parcela")
+    paso_m = forms.FloatField(
+        label="Tamaño de celda (m)",
+        min_value=1,
+        required=False,
+        help_text="Opcional. Si lo dejas vacío se elige según el tamaño de la parcela.",
+    )
+    nombre = forms.CharField(
+        label="Nombre del modelo", max_length=120, required=False, help_text="Opcional."
+    )
+
+    def __init__(self, *args, usuario, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Solo parcelas con al menos 3 puntos de elevación
+        self.fields["parcela"].queryset = (
+            Parcela.objects.editables_para(usuario)
+            .annotate(total_puntos=Count("puntos"))
+            .filter(total_puntos__gte=3)
+        )

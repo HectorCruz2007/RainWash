@@ -206,6 +206,27 @@ python scripts/videos_pendientes.py A --carpeta RUTA  # oculta los que ya están
 - Los videos no se suben a git. Van a la carpeta compartida del equipo y el PR lleva
   la lista que imprime el script.
 
+**Días 2 y 3 (B):** topografía, terreno y dirección del flujo.
+
+- `motor/topografia.py`: gradiente, pendiente en grados y porcentaje, aspecto, Hessiana y
+  puntos críticos (máximos, mínimos y sillas) del DEM.
+- App `terreno` (RF-02.1, 02.2): modelos de elevación importados de un GeoTIFF y
+  recortados al polígono, o descargados de OpenTopography (Copernicus GLO-30). Vistas en
+  `/terreno/`.
+- `motor/flujo.py`: relleno de depresiones (priority-flood) y dirección D8.
+
+**Día 4 (B):** acumulación, cauces, rutas y depresiones.
+
+- `motor/flujo.py` (RF-05.4 a 05.8, RF-02.9): acumulación de flujo (con pesos opcionales),
+  cauces por umbral, convergencias, puntos de concentración (salidas y pozos), rutas de
+  escurrimiento como polilíneas y en GeoJSON, y profundidad de las depresiones.
+- `AnalisisTopografico` y `apps/terreno/analisis.py`: en la página de cada DEM, "Analizar"
+  guarda pendiente, D8, acumulación, cauces y depresiones, y dibuja las rutas y los puntos
+  de concentración sobre el mapa (RF-05.9, `static/js/terreno.js`). El umbral de cauce
+  se puede cambiar; por omisión es el 5 % de las celdas.
+- "Generar desde puntos" en `/terreno/` (RF-02.3): crea un DEM estimado con la
+  interpolación de los puntos de la parcela (spline de placa delgada, día 3 de A).
+
 ## Estructura
 
 La estructura completa está en `tree.txt`. Cada carpeta tiene un responsable:
@@ -217,16 +238,21 @@ La estructura completa está en `tree.txt`. Cada carpeta tiene un responsable:
 | `apps/cuentas/` | A | Usuarios, roles e inicio de sesión (RF-11) |
 | `apps/lluvia/` | C | Estaciones y eventos de lluvia (RF-04) |
 | `apps/parcelas/` | A | Parcelas y puntos de elevación sobre el mapa (RF-01) |
+| `apps/terreno/` | B | Modelos de elevación, análisis topográfico y DEM desde puntos (RF-02, RF-05) |
 | `apps/reportes/` | A | Reportes y su exportación a PDF y Excel (RF-10) |
+| `apps/simulacion/` | C | Simulaciones de escurrimiento SCS-CN (RF-06) |
 | `apps/suelos/` | C | Suelos, cultivo y cobertura (RF-03); `prellenado.py` (A) consulta las fuentes |
 | `motor/` | A, B y C | Cálculo en Python puro, un módulo por responsable |
+| `motor/topografia.py` | B | Gradiente, pendiente, aspecto, Hessiana y puntos críticos |
+| `motor/flujo.py` | B | Relleno, D8, acumulación, cauces, rutas y depresiones |
+| `motor/balance.py` | C | Balance SCS-CN por celda y volumen escurrido |
 | `motor/geodesia.py` | A | Validación de ubicaciones y superficie por el teorema de Green |
 | `motor/interpolacion.py` | A | DEM a partir de puntos (spline de placa delgada) |
 | `motor/formatos_geo.py` | A | Lectura de GeoJSON, KML y KMZ |
 | `motor/textura.py` | A | Clase textural USDA, grupo hidrológico e infiltración |
 | `motor/fuentes/` | A, B y C | Conectores a fuentes externas; `base.py` (A) es el cliente común; `soilgrids.py`, `worldcover.py` y `raster.py` (A) |
 | `templates/` | A | Plantilla base, `base_mapa.html` y componentes reutilizables |
-| `static/js/` | A | `mapa_base.js` (mapa común) y `parcelas.js` |
+| `static/js/` | A y B | `mapa_base.js` (mapa común) y `parcelas.js` (A); `terreno.js` (B) |
 | `scripts/` | A | Utilidades para `tree.txt` y para los videos |
 | `tests/` | Todos | Una carpeta por módulo; cada quien escribe las suyas |
 

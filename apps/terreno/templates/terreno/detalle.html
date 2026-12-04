@@ -1,4 +1,5 @@
-{% extends "base.html" %}
+{% extends "base_mapa.html" %}
+{% load static %}
 
 {% block titulo %}{{ object.nombre }}{% endblock %}
 
@@ -48,4 +49,62 @@
     </dl>
   </div>
 </div>
+<h2 class="h3 mt-4">Análisis de flujo superficial</h2>
+<p class="text-body-secondary">
+  Pendiente, dirección del flujo (D8), acumulación, cauces, convergencias, puntos de
+  concentración y depresiones del terreno.
+</p>
+
+{% if puede_editar %}
+<form method="post" action="{% url 'terreno:analizar' object.pk %}" class="row g-2 align-items-end mb-3"
+      onsubmit="const b = this.querySelector('button'); b.disabled = true; b.textContent = 'Analizando…';">
+  {% csrf_token %}
+  <div class="col-sm-6 col-lg-4">
+    <label class="form-label" for="{{ form_analisis.umbral_celdas.id_for_label }}">{{ form_analisis.umbral_celdas.label }}</label>
+    {{ form_analisis.umbral_celdas }}
+  </div>
+  <div class="col-auto"><button class="btn btn-success" type="submit">{% if analisis %}Volver a analizar{% else %}Analizar{% endif %}</button></div>
+  <div class="form-text">{{ form_analisis.umbral_celdas.help_text }}</div>
+</form>
+{% endif %}
+
+{% if analisis %}
+<div class="row g-3 mb-3">
+  <div class="col-sm-6 col-lg-3"><div class="card card-body">
+    <div class="small text-body-secondary">Pendiente media / máxima</div>
+    <div class="fs-5">{{ analisis.pendiente_media_pct|floatformat:1 }} % / {{ analisis.pendiente_maxima_pct|floatformat:1 }} %</div>
+  </div></div>
+  <div class="col-sm-6 col-lg-3"><div class="card card-body">
+    <div class="small text-body-secondary">Cauces (umbral {{ analisis.umbral_celdas }} celdas)</div>
+    <div class="fs-5">{{ analisis.celdas_de_cauce }} celdas · {{ analisis.convergencias }} convergencias</div>
+  </div></div>
+  <div class="col-sm-6 col-lg-3"><div class="card card-body">
+    <div class="small text-body-secondary">Acumulación máxima</div>
+    <div class="fs-5">{{ analisis.acumulacion_maxima|floatformat:0 }} celdas</div>
+  </div></div>
+  <div class="col-sm-6 col-lg-3"><div class="card card-body">
+    <div class="small text-body-secondary">Depresiones</div>
+    <div class="fs-5">{{ analisis.area_depresiones_m2|floatformat:"0g" }} m² · {{ analisis.volumen_depresiones_m3|floatformat:"1g" }} m³</div>
+    <div class="small">Profundidad máxima {{ analisis.profundidad_maxima_m|floatformat:2 }} m</div>
+  </div></div>
+</div>
+{% if analisis.rutas %}
+<div id="mapa-flujo" class="rounded border" style="height: 460px"></div>
+<p class="small text-body-secondary mt-2">
+  Líneas azules: rutas de escurrimiento (más gruesas donde se acumula más agua).
+  Círculos rojos: puntos de concentración (salidas y pozos).
+</p>
+{{ datos_mapa|json_script:"datos-flujo" }}
+{% else %}
+<p class="text-body-secondary">Este DEM no tiene sistema de coordenadas: no se puede dibujar sobre el mapa.</p>
+{% endif %}
+<p class="small text-body-secondary">Calculado el {{ analisis.creado|date:"d/m/Y H:i" }}.</p>
+{% else %}
+<p>Todavía no se ha analizado este DEM.</p>
+{% endif %}
 {% endblock %}
+
+{% block scripts_mapa %}
+{% if analisis.rutas %}<script src="{% static 'js/terreno.js' %}"></script>{% endif %}
+{% endblock %}
+
