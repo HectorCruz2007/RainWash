@@ -13,5 +13,6 @@ urlpatterns = [
     path("reportes/", include("apps.reportes.urls")),
     path("simulacion/", include("apps.simulacion.urls")),
     path("suelos/", include("apps.suelos.urls")),
+    path("terreno/", include("apps.terreno.urls")),
     path("", login_required(TemplateView.as_view(template_name="inicio.html")), name="inicio"),
 ]

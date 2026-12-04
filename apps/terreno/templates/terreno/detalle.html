@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ object.nombre }}{% endblock %}
+
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="mb-0">{{ object.nombre }}</h1>
+  <a class="btn btn-outline-secondary" href="{% url 'terreno:lista' %}">Volver a la lista</a>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-4">Parcela</dt>
+      <dd class="col-sm-8">{{ object.parcela }}</dd>
+
+      <dt class="col-sm-4">Dato</dt>
+      <dd class="col-sm-8">
+        {% if object.es_estimado %}
+        <span class="badge text-bg-warning">Estimado</span>
+        {% else %}
+        <span class="badge text-bg-success">Medido</span>
+        {% endif %}
+        <span class="text-body-secondary ms-2">{{ object.get_origen_display }}</span>
+      </dd>
+
+      <dt class="col-sm-4">Fuente</dt>
+      <dd class="col-sm-8">{{ object.fuente|default:"—" }}</dd>
+
+      <dt class="col-sm-4">Fecha de consulta</dt>
+      <dd class="col-sm-8">{{ object.fecha_consulta|date:"d/m/Y H:i"|default:"—" }}</dd>
+
+      <dt class="col-sm-4">Tamaño de la rejilla</dt>
+      <dd class="col-sm-8">{{ object.filas }} filas × {{ object.columnas }} columnas ({{ object.celdas_validas }} celdas con dato)</dd>
+
+      <dt class="col-sm-4">Tamaño de celda</dt>
+      <dd class="col-sm-8">≈ {{ paso_m.0|floatformat:1 }} × {{ paso_m.1|floatformat:1 }} m</dd>
+
+      <dt class="col-sm-4">Sistema de coordenadas</dt>
+      <dd class="col-sm-8">{{ object.crs }}</dd>
+
+      <dt class="col-sm-4">Elevación</dt>
+      <dd class="col-sm-8">
+        {% if object.elevacion_min is not None %}
+        de {{ object.elevacion_min|floatformat:1 }} a {{ object.elevacion_max|floatformat:1 }} m
+        {% else %}—{% endif %}
+      </dd>
+    </dl>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block titulo %}Descargar DEM{% endblock %}
+
+{% block contenido %}
+<h1>Descargar DEM de OpenTopography</h1>
+<p class="text-body-secondary">
+  Se descarga el modelo Copernicus GLO-30 (30 m) de la zona de la parcela, recortado a su polígono.
+  Solo aparecen las parcelas que ya tienen polígono.
+</p>
+
+<form method="post" class="card card-body">
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+  <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+  {% endif %}
+  {% for campo in form %}
+  <div class="mb-3 {% if campo.field.widget.input_type == 'checkbox' %}form-check{% endif %}">
+    {% if campo.field.widget.input_type == 'checkbox' %}
+    {{ campo }}
+    <label class="form-check-label" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+    {% else %}
+    <label class="form-label" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+    {{ campo }}
+    {% endif %}
+    {% if campo.help_text %}<div class="form-text">{{ campo.help_text }}</div>{% endif %}
+    {% for error in campo.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+  </div>
+  {% endfor %}
+  <div class="d-flex gap-2">
+    <button class="btn btn-success" type="submit">Descargar</button>
+    <a class="btn btn-outline-secondary" href="{% url 'terreno:lista' %}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}
