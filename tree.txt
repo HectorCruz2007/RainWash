@@ -93,12 +93,21 @@
 │   │   ├── migrations/
 │   │   │   ├── 0001_initial.py
 │   │   │   └── __init__.py
+│   │   ├── templates/
+│   │   │   └── terreno/
+│   │   │       ├── descargar.html
+│   │   │       ├── detalle.html
+│   │   │       ├── importar.html
+│   │   │       └── lista.html
 │   │   ├── __init__.py
 │   │   ├── admin.py
 │   │   ├── apps.py
+│   │   ├── forms.py
 │   │   ├── importacion.py
 │   │   ├── models.py
-│   │   └── servicios.py
+│   │   ├── servicios.py
+│   │   ├── urls.py
+│   │   └── views.py
 │   └── __init__.py
 ├── config/
 │   ├── __init__.py
@@ -203,7 +212,8 @@
 │   │   └── test_suelos.py
 │   ├── terreno/
 │   │   ├── test_importacion.py
-│   │   └── test_servicios.py
+│   │   ├── test_servicios.py
+│   │   └── test_vistas.py
 │   ├── topografia/
 │   │   └── test_topografia.py
 │   └── unidades/

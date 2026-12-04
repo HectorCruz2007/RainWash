@@ -10,6 +10,16 @@ from apps.parcelas.models import Parcela
 from motor.grid import Grid
 
 
+class ModeloElevacionQuerySet(models.QuerySet):
+    def visibles_para(self, usuario):
+        """Los modelos de las parcelas que el usuario puede ver."""
+        return self.filter(parcela__in=Parcela.objects.visibles_para(usuario))
+
+    def editables_para(self, usuario):
+        """Los modelos de las parcelas que el usuario puede modificar, según su rol."""
+        return self.filter(parcela__in=Parcela.objects.editables_para(usuario))
+
+
 class ModeloElevacion(ProcedenciaMixin):
     """Un DEM de una parcela: la rejilla de elevaciones y de dónde salió.
 
@@ -37,6 +47,8 @@ class ModeloElevacion(ProcedenciaMixin):
     elevacion_min = models.FloatField("elevación mínima (m)", null=True, editable=False)
     elevacion_max = models.FloatField("elevación máxima (m)", null=True, editable=False)
     creado = models.DateTimeField(auto_now_add=True)
+
+    objects = ModeloElevacionQuerySet.as_manager()
 
     class Meta:
         ordering = ["-creado", "-id"]
@@ -83,3 +95,4 @@ class ModeloElevacion(ProcedenciaMixin):
     def grid(self) -> Grid:
         """La rejilla de elevaciones (se lee una sola vez por instancia)."""
         return Grid.desde_bytes(self.datos)
+    

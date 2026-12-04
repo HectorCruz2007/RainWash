@@ -24,6 +24,7 @@
           <li class="nav-item"><a class="nav-link" href="{% url 'lluvia:estaciones' %}">Lluvia</a></li>
           <li class="nav-item"><a class="nav-link" href="{% url 'parcelas:lista' %}">Parcelas</a></li>
           <li class="nav-item"><a class="nav-link" href="{% url 'suelos:lista' %}">Suelos</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'terreno:lista' %}">Terreno</a></li>
           <li class="nav-item"><a class="nav-link" href="{% url 'reportes:precipitacion' %}">Reportes</a></li>
           {% if user.es_administrador %}
           <li class="nav-item"><a class="nav-link" href="{% url 'usuarios' %}">Usuarios</a></li>
