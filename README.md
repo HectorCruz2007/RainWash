@@ -98,6 +98,16 @@ cuánta escurre y dónde se acumula o erosiona.
   con resumen y procedencia, y la descarga en PDF o Excel. `apps/reportes/pdf.py` y
   `excel.py` exportan cualquier `Reporte` (`documento.py`), para los reportes que vienen.
 
+**Día 4 (C):** balance de escurrimiento y simulaciones.
+
+- `motor/balance.py`: balance de escurrimiento distribuido con SCS-CN celda por celda
+  (RF-06.2 a 06.7). Calcula la lluvia efectiva, la lámina escurrida Q(x, y), la
+  infiltración F = P − Q y el volumen V = Σ Q · Δx · Δy, ignorando las celdas sin dato.
+- App `simulacion` (RF-06.9, RF-11.5): ejecuta una simulación por intensidad y duración,
+  guarda CN, láminas, área, volumen y la rejilla Q(x, y), y muestra el resultado con la
+  etiqueta "Estimado". Cada simulación queda en su historial con `django-simple-history`.
+  Vistas en `/simulacion/`.
+
 ## Tecnología
 
 Python 3.12, Django 5.2 y SQLite en desarrollo. El historial de cambios usa
