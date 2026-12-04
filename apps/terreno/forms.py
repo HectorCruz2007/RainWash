@@ -29,7 +29,10 @@ class ImportarGeoTIFFForm(_ConEstiloBootstrap):
     parcela = forms.ModelChoiceField(Parcela.objects.none(), label="Parcela")
     archivo = forms.FileField(
         label="Archivo GeoTIFF",
-        help_text=f"Extensión .tif o .tiff, de hasta {TAMANO_MAXIMO_MB} MB, con la elevación en metros.",
+        help_text=(
+            f"Extensión .tif o .tiff, de hasta {TAMANO_MAXIMO_MB} MB, "
+            "con la elevación en metros."
+        ),
         widget=forms.ClearableFileInput(attrs={"accept": ".tif,.tiff"}),
     )
     nombre = forms.CharField(
@@ -76,4 +79,3 @@ class DescargarDEMForm(_ConEstiloBootstrap):
         self.fields["parcela"].queryset = Parcela.objects.editables_para(
             usuario
         ).exclude(geometria=None)
-        

@@ -95,4 +95,3 @@ class ModeloElevacion(ProcedenciaMixin):
     def grid(self) -> Grid:
         """La rejilla de elevaciones (se lee una sola vez por instancia)."""
         return Grid.desde_bytes(self.datos)
-    

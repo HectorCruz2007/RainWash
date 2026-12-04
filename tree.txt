@@ -71,6 +71,23 @@
 │   │   ├── precipitacion.py
 │   │   ├── urls.py
 │   │   └── views.py
+│   ├── simulacion/
+│   │   ├── migrations/
+│   │   │   ├── 0001_initial.py
+│   │   │   └── __init__.py
+│   │   ├── templates/
+│   │   │   └── simulacion/
+│   │   │       ├── detalle.html
+│   │   │       ├── formulario.html
+│   │   │       └── lista.html
+│   │   ├── __init__.py
+│   │   ├── admin.py
+│   │   ├── apps.py
+│   │   ├── forms.py
+│   │   ├── models.py
+│   │   ├── servicios.py
+│   │   ├── urls.py
+│   │   └── views.py
 │   ├── suelos/
 │   │   ├── migrations/
 │   │   │   ├── 0001_initial.py
@@ -123,6 +140,7 @@
 │   │   ├── soilgrids.py
 │   │   └── worldcover.py
 │   ├── __init__.py
+│   ├── balance.py
 │   ├── flujo.py
 │   ├── formatos_geo.py
 │   ├── geodesia.py
@@ -165,6 +183,8 @@
 │   ├── base_mapa.html
 │   └── inicio.html
 ├── tests/
+│   ├── balance/
+│   │   └── test_balance.py
 │   ├── comun/
 │   │   └── test_procedencia.py
 │   ├── cuentas/
@@ -207,6 +227,8 @@
 │   ├── scripts/
 │   │   ├── test_actualizar_tree.py
 │   │   └── test_videos_pendientes.py
+│   ├── simulacion/
+│   │   └── test_simulacion.py
 │   ├── suelos/
 │   │   ├── test_prellenado.py
 │   │   └── test_suelos.py

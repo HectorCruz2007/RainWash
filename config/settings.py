@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "apps.lluvia",
     "apps.parcelas",
     "apps.reportes",
+    "apps.simulacion",
     "apps.suelos",
     "apps.terreno",
     "simple_history",

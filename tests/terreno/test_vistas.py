@@ -277,4 +277,3 @@ def test_descargar_solo_ofrece_parcelas_con_poligono(cliente, usuario, parcela):
     Parcela.objects.create(nombre="Sin dibujar", propietario=usuario)
     formulario = cliente.get(reverse("terreno:descargar")).context["form"]
     assert list(formulario.fields["parcela"].queryset) == [parcela]
-      
