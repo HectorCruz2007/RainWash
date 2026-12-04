@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block titulo %}Nueva simulación{% endblock %}
+
+{% block contenido %}
+<h1>Nueva simulación</h1>
+
+<p class="text-body-secondary col-lg-8">
+  El cálculo usa la Curva Número del suelo y la lluvia P = intensidad × duración sobre
+  el modelo de elevación. La lluvia se reparte celda por celda y se integra el volumen
+  escurrido. El resultado es una <span class="badge text-bg-warning">estimación</span>.
+</p>
+
+<form method="post" class="col-lg-8">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button class="btn btn-success" type="submit">Simular</button>
+  <a class="btn btn-outline-secondary" href="{% url 'simulacion:lista' %}">Cancelar</a>
+</form>
+{% endblock %}

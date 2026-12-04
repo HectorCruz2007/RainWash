@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block titulo %}Detalle de la simulación{% endblock %}
+
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="mb-0">Simulación de {{ simulacion.parcela }}</h1>
+  <a class="btn btn-outline-secondary" href="{% url 'simulacion:lista' %}">Volver</a>
+</div>
+
+<p><span class="badge text-bg-warning">Estimado</span> Resultado calculado con SCS-CN.</p>
+
+<dl class="row">
+  <dt class="col-sm-4">Fecha</dt><dd class="col-sm-8">{{ simulacion.creado }}</dd>
+  <dt class="col-sm-4">Modelo de elevación</dt>
+  <dd class="col-sm-8">{{ simulacion.modelo_elevacion }}</dd>
+  <dt class="col-sm-4">Suelo</dt><dd class="col-sm-8">{{ simulacion.suelo }}</dd>
+  {% if simulacion.evento %}
+  <dt class="col-sm-4">Evento de lluvia</dt><dd class="col-sm-8">{{ simulacion.evento }}</dd>
+  {% endif %}
+  <dt class="col-sm-4">Intensidad</dt>
+  <dd class="col-sm-8">{{ simulacion.intensidad_mm_h|floatformat:2 }} mm/h</dd>
+  <dt class="col-sm-4">Duración</dt>
+  <dd class="col-sm-8">{{ simulacion.duracion_horas|floatformat:2 }} h</dd>
+  <dt class="col-sm-4">Precipitación</dt>
+  <dd class="col-sm-8">{{ simulacion.precipitacion_mm|floatformat:2 }} mm</dd>
+  <dt class="col-sm-4">Curva número</dt>
+  <dd class="col-sm-8">{{ simulacion.cn|floatformat:0 }}</dd>
+  <dt class="col-sm-4">Almacenamiento S</dt>
+  <dd class="col-sm-8">{{ simulacion.almacenamiento_mm|floatformat:2 }} mm</dd>
+  <dt class="col-sm-4">Retracción Ia</dt>
+  <dd class="col-sm-8">{{ simulacion.retraccion_mm|floatformat:2 }} mm</dd>
+  <dt class="col-sm-4">Escurrimiento medio Q</dt>
+  <dd class="col-sm-8">{{ simulacion.escurrimiento_medio_mm|floatformat:2 }} mm</dd>
+  <dt class="col-sm-4">Infiltración media F</dt>
+  <dd class="col-sm-8">{{ simulacion.infiltracion_media_mm|floatformat:2 }} mm</dd>
+  <dt class="col-sm-4">Área</dt>
+  <dd class="col-sm-8">{{ simulacion.area_m2|floatformat:0 }} m²</dd>
+  <dt class="col-sm-4">Volumen escurrido</dt>
+  <dd class="col-sm-8">{{ simulacion.volumen_m3|floatformat:2 }} m³</dd>
+  <dt class="col-sm-4">Fuente</dt><dd class="col-sm-8">{{ simulacion.fuente|default:"—" }}</dd>
+</dl>
+
+<h2 class="h4 mt-4">Historial (RF-11.5)</h2>
+<table class="table table-sm table-striped">
+  <thead>
+    <tr><th>Fecha</th><th>Cambio</th><th>Usuario</th></tr>
+  </thead>
+  <tbody>
+    {% for registro in historial %}
+    <tr>
+      <td>{{ registro.history_date }}</td>
+      <td>{{ registro.get_history_type_display }}</td>
+      <td>{{ registro.history_user|default:"—" }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="3">Sin registros en el historial.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
