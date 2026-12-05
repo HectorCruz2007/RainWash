@@ -9,6 +9,7 @@
 │   │   ├── apps.py
 │   │   ├── forms.py
 │   │   ├── models.py
+│   │   ├── plotly.py
 │   │   └── tablas.py
 │   ├── cuentas/
 │   │   ├── migrations/
@@ -140,17 +141,20 @@
 │   │   │       ├── detalle.html
 │   │   │       ├── generar.html
 │   │   │       ├── importar.html
-│   │   │       └── lista.html
+│   │   │       ├── lista.html
+│   │   │       └── visor3d.html
 │   │   ├── __init__.py
 │   │   ├── admin.py
 │   │   ├── analisis.py
 │   │   ├── apps.py
 │   │   ├── forms.py
 │   │   ├── importacion.py
+│   │   ├── mapas.py
 │   │   ├── models.py
 │   │   ├── servicios.py
 │   │   ├── urls.py
-│   │   └── views.py
+│   │   ├── views.py
+│   │   └── visor3d.py
 │   └── __init__.py
 ├── config/
 │   ├── __init__.py
@@ -271,6 +275,7 @@
 │   ├── terreno/
 │   │   ├── test_analisis.py
 │   │   ├── test_importacion.py
+│   │   ├── test_mapas_visor.py
 │   │   ├── test_servicios.py
 │   │   └── test_vistas.py
 │   ├── topografia/
