@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block titulo %}Generar escenario{% endblock %}
+
+{% block contenido %}
+<h1>Generar escenario</h1>
+<p class="text-body-secondary col-lg-8">
+  Se corre una simulación por cada lluvia sobre el mismo DEM y suelo, y se agrupan en un
+  escenario para compararlas. Puedes partir de un evento registrado o de una lluvia base.
+</p>
+
+<form method="post" class="col-lg-8">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  <div class="row">
+    <div class="col-md-6">{% include "componentes/campo.html" with campo=form.parcela %}</div>
+    <div class="col-md-6">{% include "componentes/campo.html" with campo=form.nombre %}</div>
+    <div class="col-md-6">{% include "componentes/campo.html" with campo=form.modelo_elevacion %}</div>
+    <div class="col-md-6">{% include "componentes/campo.html" with campo=form.suelo %}</div>
+    <div class="col-md-6">{% include "componentes/campo.html" with campo=form.periodo %}</div>
+  </div>
+
+  <fieldset class="mb-3">
+    <legend class="form-label fs-6">{{ form.modo.label }}</legend>
+    {% for opcion in form.modo %}
+    <div class="form-check">{{ opcion.tag }} <label class="form-check-label" for="{{ opcion.id_for_label }}">{{ opcion.choice_label }}</label></div>
+    {% endfor %}
+  </fieldset>
+
+  <div class="row">
+    <div class="col-md-6">{% include "componentes/campo.html" with campo=form.evento %}</div>
+    <div class="col-md-3">{% include "componentes/campo.html" with campo=form.lluvia_base_mm %}</div>
+    <div class="col-md-3">{% include "componentes/campo.html" with campo=form.duracion_horas %}</div>
+    <div class="col-12">{% include "componentes/campo.html" with campo=form.lluvias %}</div>
+    <div class="col-12">{% include "componentes/campo.html" with campo=form.descripcion %}</div>
+  </div>
+  <button class="btn btn-success" type="submit">Generar</button>
+  <a class="btn btn-outline-secondary" href="{% url 'escenarios:lista' %}">Cancelar</a>
+</form>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block titulo %}{% if object %}Editar escenario{% else %}Agrupar simulaciones{% endif %}{% endblock %}
+
+{% block contenido %}
+<h1>{% if object %}Editar escenario{% else %}Agrupar simulaciones{% endif %}</h1>
+<form method="post" class="col-lg-8">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  {% include "componentes/campo.html" with campo=form.parcela %}
+  {% include "componentes/campo.html" with campo=form.nombre %}
+  {% include "componentes/campo.html" with campo=form.periodo %}
+  {% include "componentes/campo.html" with campo=form.descripcion %}
+  <fieldset class="mb-3">
+    <legend class="form-label fs-6">Simulaciones (parcela · lluvia · volumen · fecha)</legend>
+    {% for opcion in form.simulaciones %}
+    <div class="form-check">{{ opcion.tag }} <label class="form-check-label" for="{{ opcion.id_for_label }}">{{ opcion.choice_label }}</label></div>
+    {% empty %}
+    <p class="small text-body-secondary">No hay simulaciones. <a href="{% url 'simulacion:nueva' %}">Crea una</a> o usa "Generar escenario".</p>
+    {% endfor %}
+    {% for error in form.simulaciones.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+  </fieldset>
+  <button class="btn btn-success" type="submit">Guardar</button>
+  <a class="btn btn-outline-secondary" href="{% if object %}{% url 'escenarios:detalle' object.pk %}{% else %}{% url 'escenarios:lista' %}{% endif %}">Cancelar</a>
+</form>
+{% endblock %}

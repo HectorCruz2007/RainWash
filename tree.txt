@@ -22,6 +22,26 @@
 │   │   ├── permisos.py
 │   │   ├── urls.py
 │   │   └── views.py
+│   ├── escenarios/
+│   │   ├── migrations/
+│   │   │   ├── 0001_initial.py
+│   │   │   └── __init__.py
+│   │   ├── templates/
+│   │   │   └── escenarios/
+│   │   │       ├── detalle.html
+│   │   │       ├── formulario.html
+│   │   │       ├── generar.html
+│   │   │       ├── lista.html
+│   │   │       ├── periodo_formulario.html
+│   │   │       └── periodos.html
+│   │   ├── __init__.py
+│   │   ├── apps.py
+│   │   ├── forms.py
+│   │   ├── graficas.py
+│   │   ├── models.py
+│   │   ├── servicios.py
+│   │   ├── urls.py
+│   │   └── views.py
 │   ├── lluvia/
 │   │   ├── migrations/
 │   │   │   ├── 0001_initial.py
@@ -61,7 +81,8 @@
 │   ├── reportes/
 │   │   ├── templates/
 │   │   │   └── reportes/
-│   │   │       └── precipitacion.html
+│   │   │       ├── indice.html
+│   │   │       └── reporte.html
 │   │   ├── __init__.py
 │   │   ├── apps.py
 │   │   ├── documento.py
@@ -69,8 +90,10 @@
 │   │   ├── forms.py
 │   │   ├── pdf.py
 │   │   ├── precipitacion.py
+│   │   ├── terreno.py
 │   │   ├── urls.py
-│   │   └── views.py
+│   │   ├── views.py
+│   │   └── volumen.py
 │   ├── simulacion/
 │   │   ├── migrations/
 │   │   │   ├── 0001_initial.py
@@ -144,6 +167,7 @@
 │   │   └── worldcover.py
 │   ├── __init__.py
 │   ├── balance.py
+│   ├── escenarios.py
 │   ├── flujo.py
 │   ├── formatos_geo.py
 │   ├── geodesia.py
@@ -151,6 +175,7 @@
 │   ├── hidrologia.py
 │   ├── interpolacion.py
 │   ├── lluvia.py
+│   ├── resumen_terreno.py
 │   ├── sinteticos.py
 │   ├── textura.py
 │   ├── topografia.py
@@ -195,6 +220,9 @@
 │   │   ├── test_cuentas.py
 │   │   ├── test_permisos.py
 │   │   └── test_usuarios.py
+│   ├── escenarios/
+│   │   ├── datos.py
+│   │   └── test_escenarios.py
 │   ├── fixtures/
 │   │   ├── opentopography/
 │   │   │   └── cop30_demo.tif
@@ -214,10 +242,12 @@
 │   │   ├── test_lluvia_app.py
 │   │   └── test_lluvia_motor.py
 │   ├── motor/
+│   │   ├── test_escenarios_motor.py
 │   │   ├── test_formatos_geo.py
 │   │   ├── test_fuentes_base.py
 │   │   ├── test_geodesia.py
 │   │   ├── test_interpolacion.py
+│   │   ├── test_resumen_terreno.py
 │   │   ├── test_soilgrids.py
 │   │   ├── test_textura.py
 │   │   └── test_worldcover.py
@@ -228,7 +258,8 @@
 │   │   ├── test_punto.py
 │   │   └── test_vistas.py
 │   ├── reportes/
-│   │   └── test_reportes.py
+│   │   ├── test_reportes.py
+│   │   └── test_reportes_terreno_volumen.py
 │   ├── scripts/
 │   │   ├── test_actualizar_tree.py
 │   │   └── test_videos_pendientes.py

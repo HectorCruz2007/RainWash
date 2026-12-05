@@ -98,6 +98,29 @@ cuánta escurre y dónde se acumula o erosiona.
   con resumen y procedencia, y la descarga en PDF o Excel. `apps/reportes/pdf.py` y
   `excel.py` exportan cualquier `Reporte` (`documento.py`), para los reportes que vienen.
 
+**Día 5 (A):** escenarios de lluvia, periodos agrícolas y reportes del terreno.
+
+- App `escenarios` (RF-09, salvo 09.6), en Análisis → Escenarios:
+  - "Generar escenario" corre varias simulaciones sobre el mismo DEM y suelo: lluvia baja,
+    media y alta (80, 100 y 120 % de una lluvia base o de un evento registrado), o una
+    lista de lluvias en mm (RF-09.1 a 09.3). "Agrupar simulaciones" reúne simulaciones
+    ya hechas (RF-09.8).
+  - La página del escenario compara P, Q, F, C = Q/P, volumen y área de acumulación de
+    cada simulación (RF-09.4, 09.5) y muestra tres gráficas de Plotly: lluvia contra
+    escurrimiento, la curva Q(P) del SCS-CN y volumen con área (RF-09.7).
+  - Periodos agrícolas: cada escenario puede pertenecer a uno, y "Comparar periodos"
+    junta la lluvia registrada y los resultados simulados de cada periodo (RF-09.9).
+- `motor/escenarios.py`: área de acumulación (el volumen escurrido llena las depresiones
+  del DEM de la más profunda a la menos), curva Q(P) y coeficiente de escurrimiento.
+- `motor/resumen_terreno.py`: estadísticas, clases de pendiente (FAO) y bandas de
+  elevación.
+- Reportes nuevos en PDF y Excel, con índice en Análisis → Reportes: topografía
+  (RF-10.1), pendientes y elevaciones (RF-10.2) y volumen escurrido de un escenario o de
+  una parcela en un periodo (RF-10.5). `VistaDeReporte` en `apps/reportes/views.py` es la
+  base común: un reporte nuevo solo define su formulario y cómo se arma.
+- El menú se agrupó en Datos (parcelas, terreno, suelos, lluvia) y Análisis
+  (simulaciones, escenarios, reportes) para que quepa la parcela activa.
+
 **Día 4 (C):** balance de escurrimiento y simulaciones.
 
 - `motor/balance.py`: balance de escurrimiento distribuido con SCS-CN celda por celda
@@ -113,10 +136,12 @@ cuánta escurre y dónde se acumula o erosiona.
 Python 3.12, Django 5.2 y SQLite en desarrollo. El historial de cambios usa
 django-simple-history. Los cálculos geográficos usan pyproj y shapely; la interpolación,
 scipy; los archivos KML se leen con defusedxml, las descargas usan requests y los
-mosaicos de WorldCover se leen con rasterio. Los reportes se exportan con ReportLab (PDF)
-y openpyxl (Excel). Las pruebas usan pytest y el estilo se revisa con ruff. La interfaz
-usa Bootstrap 5, y los mapas, Leaflet con Leaflet-Geoman para dibujar.
-Los mapas necesitan internet para cargar Leaflet y los mosaicos de fondo.
+mosaicos de WorldCover se leen con rasterio. Las gráficas usan Plotly. Los reportes se
+exportan con ReportLab (PDF) y openpyxl (Excel). Las pruebas usan pytest y el estilo se
+revisa con ruff. La interfaz usa Bootstrap 5, y los mapas, Leaflet con Leaflet-Geoman para
+dibujar.
+Los mapas y las gráficas necesitan internet para cargar Leaflet, Plotly y los mosaicos de
+fondo.
 
 ## Roles y permisos
 
@@ -236,6 +261,7 @@ La estructura completa está en `tree.txt`. Cada carpeta tiene un responsable:
 | `config/` | A | Configuración y rutas principales |
 | `apps/comun/` | A | Piezas compartidas: `ProcedenciaMixin` y `BootstrapMixin` para formularios |
 | `apps/cuentas/` | A | Usuarios, roles e inicio de sesión (RF-11) |
+| `apps/escenarios/` | A | Escenarios de lluvia y periodos agrícolas (RF-09) |
 | `apps/lluvia/` | C | Estaciones y eventos de lluvia (RF-04) |
 | `apps/parcelas/` | A | Parcelas y puntos de elevación sobre el mapa (RF-01) |
 | `apps/terreno/` | B | Modelos de elevación, análisis topográfico y DEM desde puntos (RF-02, RF-05) |
@@ -249,6 +275,8 @@ La estructura completa está en `tree.txt`. Cada carpeta tiene un responsable:
 | `motor/geodesia.py` | A | Validación de ubicaciones y superficie por el teorema de Green |
 | `motor/interpolacion.py` | A | DEM a partir de puntos (spline de placa delgada) |
 | `motor/formatos_geo.py` | A | Lectura de GeoJSON, KML y KMZ |
+| `motor/escenarios.py` | A | Área de acumulación, curva Q(P) y coeficiente de escurrimiento |
+| `motor/resumen_terreno.py` | A | Estadísticas, clases de pendiente y bandas de elevación |
 | `motor/textura.py` | A | Clase textural USDA, grupo hidrológico e infiltración |
 | `motor/fuentes/` | A, B y C | Conectores a fuentes externas; `base.py` (A) es el cliente común; `soilgrids.py`, `worldcover.py` y `raster.py` (A) |
 | `templates/` | A | Plantilla base, `base_mapa.html` y componentes reutilizables |
