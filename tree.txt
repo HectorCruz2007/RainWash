@@ -88,12 +88,14 @@
 │   │   ├── apps.py
 │   │   ├── documento.py
 │   │   ├── excel.py
+│   │   ├── flujo.py
 │   │   ├── forms.py
 │   │   ├── pdf.py
 │   │   ├── precipitacion.py
 │   │   ├── terreno.py
 │   │   ├── urls.py
 │   │   ├── views.py
+│   │   ├── vista_previa.py
 │   │   └── volumen.py
 │   ├── simulacion/
 │   │   ├── migrations/
@@ -147,6 +149,7 @@
 │   │   ├── admin.py
 │   │   ├── analisis.py
 │   │   ├── apps.py
+│   │   ├── exportar.py
 │   │   ├── forms.py
 │   │   ├── importacion.py
 │   │   ├── mapas.py
@@ -190,6 +193,7 @@
 │   └── videos_pendientes.py
 ├── static/
 │   └── js/
+│       ├── escenarios.js
 │       ├── mapa_base.js
 │       ├── parcelas.js
 │       └── terreno.js
@@ -226,6 +230,7 @@
 │   │   └── test_usuarios.py
 │   ├── escenarios/
 │   │   ├── datos.py
+│   │   ├── test_cambios_rutas.py
 │   │   └── test_escenarios.py
 │   ├── fixtures/
 │   │   ├── opentopography/
@@ -263,6 +268,7 @@
 │   │   └── test_vistas.py
 │   ├── reportes/
 │   │   ├── test_reportes.py
+│   │   ├── test_reportes_flujo_graficas.py
 │   │   └── test_reportes_terreno_volumen.py
 │   ├── scripts/
 │   │   ├── test_actualizar_tree.py
@@ -274,6 +280,7 @@
 │   │   └── test_suelos.py
 │   ├── terreno/
 │   │   ├── test_analisis.py
+│   │   ├── test_exportar.py
 │   │   ├── test_importacion.py
 │   │   ├── test_mapas_visor.py
 │   │   ├── test_servicios.py

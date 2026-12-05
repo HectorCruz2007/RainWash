@@ -50,6 +50,9 @@
     imagen.bringToBack();
     pintarLeyenda(variable);
     descripcion.textContent = variable.descripcion;
+    // Exportar la variable visible (RF-07.10)
+    document.getElementById("exportar-png").href = variable.url_exportar + "?formato=png";
+    document.getElementById("exportar-pdf").href = variable.url_exportar + "?formato=pdf";
   }
 
   const capas = {};

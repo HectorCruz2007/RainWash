@@ -13,4 +13,9 @@ urlpatterns = [
     path("<int:pk>/analizar/", views.AnalizarView.as_view(), name="analizar"),
     path("<int:pk>/3d/", views.Visor3DView.as_view(), name="visor3d"),
     path("<int:pk>/mapa/<slug:variable>.png", views.MapaPNGView.as_view(), name="mapa"),
+    path(
+        "<int:pk>/mapa/<slug:variable>/exportar/",
+        views.ExportarMapaView.as_view(),
+        name="exportar_mapa",
+    ),
 ]

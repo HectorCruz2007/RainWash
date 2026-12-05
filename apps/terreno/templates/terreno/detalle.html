@@ -105,9 +105,13 @@
       {% for variable in datos_mapa.variables %}<option value="{{ variable.clave }}">{{ variable.nombre }}</option>{% endfor %}
     </select>
   </div>
-  <div class="col-md-4">
+  <div class="col-md-3">
     <label class="form-label" for="opacidad-mapa">Transparencia</label>
     <input class="form-range" id="opacidad-mapa" type="range" min="0.2" max="1" step="0.05" value="0.75">
+  </div>
+  <div class="col-md-4 d-flex gap-2 justify-content-md-end">
+    <a class="btn btn-outline-secondary" id="exportar-png" href="#">Descargar PNG</a>
+    <a class="btn btn-outline-danger" id="exportar-pdf" href="#">Descargar PDF</a>
   </div>
 </div>
 <p class="small text-body-secondary" id="descripcion-variable"></p>

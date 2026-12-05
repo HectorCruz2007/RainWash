@@ -4,10 +4,11 @@ from collections import Counter
 
 from django.utils import timezone
 
+from apps.terreno import exportar
 from motor import resumen_terreno, topografia
 from motor.escenarios import depresiones
 
-from .documento import Reporte
+from .documento import Grafica, Imagen, Reporte
 
 NOMBRES_CRITICOS = {
     "maximo": "Máximos locales",
@@ -45,7 +46,14 @@ def _notas(modelo):
     return notas
 
 
-def reporte_topografia(modelo, *, generado_por=""):
+def _mapa(modelo, variable, titulo, con_mapas):
+    if not (con_mapas and modelo.crs):
+        return []
+    analisis = modelo.analisis.first() if variable != "elevacion" else None
+    return [Imagen(titulo, exportar.imagen_para_reporte(modelo, analisis, variable))]
+
+
+def reporte_topografia(modelo, *, generado_por="", con_mapas=True):
     """Elevaciones, puntos críticos, extremos y depresiones del DEM (RF-10.1)."""
     grid = modelo.grid
     elevacion = resumen_terreno.estadisticas(grid.z_con_nan())
@@ -88,10 +96,11 @@ def reporte_topografia(modelo, *, generado_por=""):
         filas=filas,
         notas=_notas(modelo)
         + ["Puntos críticos: cada celda comparada con sus 8 vecinas (máximo, mínimo o silla)."],
+        imagenes=_mapa(modelo, "elevacion", "Mapa de elevación", con_mapas),
     )
 
 
-def reporte_pendientes(modelo, *, generado_por=""):
+def reporte_pendientes(modelo, *, generado_por="", con_mapas=True):
     """Distribución de pendientes por clase y de elevaciones por banda (RF-10.2)."""
     grid = modelo.grid
     grados, porcentaje = topografia.pendiente(grid)
@@ -111,6 +120,8 @@ def reporte_pendientes(modelo, *, generado_por=""):
                     round(clase.porcentaje, 2),
                 ]
             )
+    clases_pendiente = [f for f in filas if f[0] == "Pendiente"]
+    bandas = [f for f in filas if f[0] == "Elevación"]
     en_grados = resumen_terreno.estadisticas(grados)
     en_porcentaje = resumen_terreno.estadisticas(porcentaje)
     elevacion = resumen_terreno.estadisticas(grid.z_con_nan())
@@ -130,4 +141,15 @@ def reporte_pendientes(modelo, *, generado_por=""):
         ],
         notas=_notas(modelo)
         + ["Clases de pendiente según FAO, Guidelines for soil description (2006)."],
+        graficas=[
+            Grafica(
+                "Superficie por clase de pendiente",
+                [f[1].split(" (")[0] for f in clases_pendiente],
+                [("% de la superficie", [f[4] for f in clases_pendiente])],
+                "% del área",
+            ),
+            Grafica("Superficie por banda de elevación", [f[1] for f in bandas],
+                    [("% de la superficie", [f[4] for f in bandas])], "% del área"),
+        ],
+        imagenes=_mapa(modelo, "pendiente", "Mapa de pendientes", con_mapas),
     )

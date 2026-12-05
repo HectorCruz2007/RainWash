@@ -121,6 +121,25 @@ cuánta escurre y dónde se acumula o erosiona.
 - El menú se agrupó en Datos (parcelas, terreno, suelos, lluvia) y Análisis
   (simulaciones, escenarios, reportes) para que quepa la parcela activa.
 
+**Día 6 (A):** exportar mapas, reporte de flujo, gráficas y mapas en los reportes y
+cambios de rutas.
+
+- Exportar mapas (RF-07.10): en la página del DEM, "Descargar PNG" y "Descargar PDF"
+  arman una lámina con la variable elegida, el contorno de la parcela, las rutas, la
+  leyenda, el norte, una barra de escala y la procedencia (`apps/terreno/exportar.py`).
+  No depende de internet: el fondo de calles o satélite no se incluye.
+- Reporte de dirección y acumulación del flujo (RF-10.4): puntos de concentración con su
+  ubicación y área drenada, longitud de cauces, convergencias y la distribución de
+  direcciones, con los mapas de acumulación y de dirección.
+- Gráficas y mapas en los reportes (RF-10.7, 10.8): `Reporte` acepta `graficas` y
+  `imagenes`. El PDF las dibuja con ReportLab, el Excel agrega las hojas "Gráficas" (con
+  gráficas nativas de Excel) y "Mapas", y la vista previa las muestra con Plotly. Los
+  reportes de precipitación, topografía, pendientes, flujo y volumen ya las incluyen.
+- Cambios de rutas entre escenarios (RF-09.6): en la página del escenario, cada
+  simulación tiene su red de rutas activas (por donde corren al menos N m³ de agua),
+  comparada con la de menor lluvia, y un mapa con una capa por lluvia. El umbral se
+  puede cambiar; por omisión es el 2 % del mayor volumen escurrido.
+
 **Día 4 (C):** balance de escurrimiento y simulaciones.
 
 - `motor/balance.py`: balance de escurrimiento distribuido con SCS-CN celda por celda
@@ -296,7 +315,7 @@ La estructura completa está en `tree.txt`. Cada carpeta tiene un responsable:
 | `motor/textura.py` | A | Clase textural USDA, grupo hidrológico e infiltración |
 | `motor/fuentes/` | A, B y C | Conectores a fuentes externas; `base.py` (A) es el cliente común; `soilgrids.py`, `worldcover.py` y `raster.py` (A) |
 | `templates/` | A | Plantilla base, `base_mapa.html` y componentes reutilizables |
-| `static/js/` | A y B | `mapa_base.js` (mapa común) y `parcelas.js` (A); `terreno.js` (B) |
+| `static/js/` | A y B | `mapa_base.js` (mapa común), `parcelas.js` y `escenarios.js` (A); `terreno.js` (B) |
 | `scripts/` | A | Utilidades para `tree.txt` y para los videos |
 | `tests/` | Todos | Una carpeta por módulo; cada quien escribe las suyas |
 

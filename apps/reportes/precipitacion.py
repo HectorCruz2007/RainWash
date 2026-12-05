@@ -5,7 +5,7 @@ from django.utils.text import slugify
 
 from apps.lluvia.models import EventoLluvia
 
-from .documento import Reporte
+from .documento import Grafica, Reporte
 
 ENCABEZADOS = [
     "Inicio",
@@ -67,6 +67,19 @@ def reporte_precipitacion(estacion, desde=None, hasta=None, *, generado_por=""):
             "Los eventos marcados como estimados provienen de modelos o reanálisis "
             "(por ejemplo, Open-Meteo/ERA5), no de un pluviómetro."
         )
+    graficas = []
+    if lista:
+        graficas.append(
+            Grafica(
+                "Precipitación por evento",
+                [timezone.localtime(e.inicio).strftime("%Y-%m-%d") for e in lista],
+                [
+                    ("Precipitación (mm)", [round(e.precipitacion_mm, 2) for e in lista]),
+                    ("Intensidad (mm/h)", [round(e.intensidad_mm_h, 2) for e in lista]),
+                ],
+                "mm y mm/h",
+            )
+        )
     return Reporte(
         titulo=f"Reporte de precipitación · {estacion.nombre}",
         nombre_archivo=f"precipitacion-{slugify(estacion.nombre) or estacion.pk}",
@@ -81,4 +94,5 @@ def reporte_precipitacion(estacion, desde=None, hasta=None, *, generado_por=""):
         filas=filas,
         resumen=resumen,
         notas=notas,
+        graficas=graficas,
     )

@@ -6,7 +6,7 @@ from django.utils.text import slugify
 from apps.escenarios.servicios import comparar
 from motor.escenarios import coeficiente_de_escurrimiento
 
-from .documento import Reporte
+from .documento import Grafica, Reporte
 
 ENCABEZADOS = [
     "Fecha",
@@ -61,6 +61,30 @@ def _resumen(simulaciones):
     ]
 
 
+def _graficas(simulaciones):
+    if not simulaciones:
+        return []
+    etiquetas = [f"{s.precipitacion_mm:.1f} mm" for s in simulaciones]
+    return [
+        Grafica(
+            "Precipitación, escurrimiento e infiltración",
+            etiquetas,
+            [
+                ("P (mm)", [round(s.precipitacion_mm, 2) for s in simulaciones]),
+                ("Q (mm)", [round(s.escurrimiento_medio_mm, 2) for s in simulaciones]),
+                ("F (mm)", [round(s.infiltracion_media_mm, 2) for s in simulaciones]),
+            ],
+            "lámina (mm)",
+        ),
+        Grafica(
+            "Volumen escurrido",
+            etiquetas,
+            [("Volumen (m³)", [round(s.volumen_m3, 2) for s in simulaciones])],
+            "m³",
+        ),
+    ]
+
+
 NOTA_ESTIMADO = (
     "Volumen V = ∬ Q(x, y) dA con Q del método SCS-CN por celda. Todos los valores son "
     "estimaciones."
@@ -99,6 +123,7 @@ def reporte_de_escenario(escenario, *, generado_por=""):
             "Área de acumulación: depresiones del DEM que llena el volumen escurrido, "
             "de la más profunda a la menos profunda.",
         ],
+        graficas=_graficas(simulaciones),
     )
 
 
@@ -117,4 +142,5 @@ def reporte_de_parcela(parcela, simulaciones, desde=None, hasta=None, *, generad
         filas=[_fila(s) for s in lista],
         resumen=_resumen(lista),
         notas=[NOTA_ESTIMADO],
+        graficas=_graficas(lista),
     )

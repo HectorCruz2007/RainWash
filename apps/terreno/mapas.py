@@ -198,22 +198,28 @@ def leyenda(variable, valores):
     )
 
 
-def png(variable, modelo, analisis=None):
-    """(bytes del PNG, límites para Leaflet, leyenda) de la variable."""
+def rgba(variable, modelo, analisis=None, lado_maximo_px=LADO_MAXIMO_PX):
+    """(matriz RGBA en longitud y latitud, límites para Leaflet, leyenda) de la variable."""
     definicion = VARIABLES[variable]
     valores = matriz_de(variable, modelo, analisis)
-    imagen, limites = a_longitud_latitud(valores, modelo.grid)
+    imagen, limites_geo = a_longitud_latitud(valores, modelo.grid, lado_maximo_px)
     if definicion.categorica:
-        rgba = colorear_categorias(imagen, COLORES_DIRECCION)
+        colores = colorear_categorias(imagen, COLORES_DIRECCION)
     else:
         minimo, maximo = _escala(valores, definicion.logaritmica)
         if definicion.logaritmica:
             with np.errstate(divide="ignore", invalid="ignore"):
                 imagen = np.where(imagen > 0, np.log10(imagen), np.nan)
-        rgba = colorear(imagen, definicion.paleta, minimo, maximo)
+        colores = colorear(imagen, definicion.paleta, minimo, maximo)
+    return colores, limites_geo, leyenda(variable, valores)
+
+
+def png(variable, modelo, analisis=None):
+    """(bytes del PNG, límites para Leaflet, leyenda) de la variable."""
+    colores, limites_geo, leyenda_variable = rgba(variable, modelo, analisis)
     salida = BytesIO()
-    Image.fromarray(rgba).save(salida, format="PNG", optimize=True)
-    return salida.getvalue(), limites, leyenda(variable, valores)
+    Image.fromarray(colores).save(salida, format="PNG", optimize=True)
+    return salida.getvalue(), limites_geo, leyenda_variable
 
 
 def _hex(rgba):

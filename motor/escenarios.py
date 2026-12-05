@@ -14,7 +14,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from motor import balance
+from motor import balance, flujo
 from motor.flujo import profundidad_de_depresiones
 
 # Profundidad mínima para contar una celda como depresión (evita ruido numérico).
@@ -89,3 +89,39 @@ def curva_lluvia_escurrimiento(cn, lluvia_maxima_mm, puntos=60):
 def coeficiente_de_escurrimiento(escurrimiento_mm, lluvia_mm):
     """C = Q / P: fracción de la lluvia que escurre (0 si no llovió)."""
     return float(escurrimiento_mm) / float(lluvia_mm) if lluvia_mm > 0 else 0.0
+
+
+# --- Cambios de rutas entre escenarios (RF-09.6) ---
+
+
+def red_activa(relleno, direccion, escurrimiento_mm, umbral_m3):
+    """Cauces por los que pasa al menos `umbral_m3` de agua escurrida.
+
+    Con lluvia uniforme, la dirección del agua (D8) es la misma en todos los escenarios;
+    lo que cambia es cuánta agua junta cada ruta. Con más lluvia, más rutas superan el
+    umbral y la red de cauces activos crece. Devuelve (máscara, volumen acumulado m³).
+    """
+    if umbral_m3 <= 0:
+        raise ValueError("el umbral debe ser mayor que cero")
+    dx, dy = relleno.paso_en_metros()
+    volumen_celda = np.nan_to_num(np.asarray(escurrimiento_mm, dtype=float)) / 1000 * abs(dx * dy)
+    volumen = flujo.acumulacion(relleno, direccion, volumen_celda)
+    return np.nan_to_num(volumen) >= umbral_m3, volumen
+
+
+@dataclass(frozen=True)
+class CambioDeRutas:
+    celdas: int
+    longitud_m: float
+    nuevas: int  # celdas activas que no lo estaban en el escenario base
+    perdidas: int  # celdas que dejan de estar activas respecto al base
+
+
+def cambios_respecto_a(base, red, paso_m):
+    """Comparación de una red de cauces con la del escenario base."""
+    return CambioDeRutas(
+        celdas=int(red.sum()),
+        longitud_m=float(red.sum()) * paso_m,
+        nuevas=int((red & ~base).sum()),
+        perdidas=int((base & ~red).sum()),
+    )
