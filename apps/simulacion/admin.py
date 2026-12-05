@@ -9,11 +9,13 @@ class SimulacionAdmin(SimpleHistoryAdmin):
     list_display = (
         "parcela",
         "creado",
+        "escenario",
         "cn",
         "precipitacion_mm",
         "volumen_m3",
+        "caudal_pico_m3_s",
         "es_estimado",
     )
-    list_filter = ("es_estimado", "parcela")
+    list_filter = ("es_estimado", "escenario", "parcela")
     search_fields = ("parcela__nombre", "fuente")
-    readonly_fields = ("creado", "resultado")
+    readonly_fields = ("creado", "resultado", "resultado_acumulacion")
