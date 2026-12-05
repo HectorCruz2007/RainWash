@@ -4,11 +4,18 @@ from django.shortcuts import render
 from django.views import View
 from django.views.generic import TemplateView
 
+from apps.comun.plotly import URL_PLOTLY_JS
 from apps.simulacion.models import Simulacion
 
-from . import excel, pdf, terreno, volumen
-from .forms import FiltroPrecipitacionForm, FiltroTerrenoForm, FiltroVolumenForm
+from . import excel, flujo, pdf, terreno, volumen
+from .forms import (
+    FiltroFlujoForm,
+    FiltroPrecipitacionForm,
+    FiltroTerrenoForm,
+    FiltroVolumenForm,
+)
 from .precipitacion import reporte_precipitacion
+from .vista_previa import graficas_html, imagenes_html
 
 # Formato pedido en ?formato= -> (exportador, tipo MIME, extensión).
 EXPORTADORES = {
@@ -59,6 +66,10 @@ class VistaDeReporte(LoginRequiredMixin, View):
             if formato in EXPORTADORES:
                 return descargar(reporte, formato)
         contexto = {"form": form, "reporte": reporte, "titulo": self.titulo}
+        if reporte is not None:
+            contexto["graficas"] = graficas_html(reporte.graficas)
+            contexto["imagenes"] = imagenes_html(reporte.imagenes)
+            contexto["url_plotly"] = URL_PLOTLY_JS
         return render(request, self.template_name, contexto)
 
     def campos_que_filtran(self):
@@ -100,6 +111,18 @@ class ReportePendientesView(ReporteTopografiaView):
 
     def construir(self, datos):
         return terreno.reporte_pendientes(datos["modelo"], generado_por=self.usuario)
+
+
+class ReporteFlujoView(VistaDeReporte):
+    """RF-10.4."""
+
+    form_class = FiltroFlujoForm
+    campo_requerido = "modelo"
+    titulo = "Reporte de dirección y acumulación del flujo"
+
+    def construir(self, datos):
+        modelo = datos["modelo"]
+        return flujo.reporte_flujo(modelo, modelo.analisis.first(), generado_por=self.usuario)
 
 
 class ReporteVolumenView(VistaDeReporte):

@@ -8,6 +8,7 @@ from django.db.models import Sum
 from apps.lluvia.models import EventoLluvia
 from apps.simulacion.servicios import ejecutar_simulacion
 from motor import escenarios as motor_escenarios
+from motor import flujo
 from motor.lluvia import escenarios_lluvia
 
 from .models import Escenario
@@ -162,3 +163,61 @@ def comparar_periodos(periodos):
             )
         )
     return resumenes
+
+
+@dataclass(frozen=True)
+class RutasDeSimulacion:
+    simulacion: object
+    cambio: object  # motor.escenarios.CambioDeRutas respecto a la menor lluvia
+    geojson: object  # rutas activas en longitud y latitud, o None sin sistema de coordenadas
+
+
+@dataclass(frozen=True)
+class CambiosDeRutas:
+    umbral_m3: float
+    filas: list
+    otro_dem: int  # simulaciones que no se comparan por usar otro DEM
+
+
+def umbral_sugerido_m3(simulaciones):
+    """2 % del mayor volumen escurrido: deja ver cómo crece la red con la lluvia."""
+    mayor = max((s.volumen_m3 for s in simulaciones), default=0.0)
+    return max(round(0.02 * mayor, 1), 0.1)
+
+
+def cambios_de_rutas(escenario, umbral_m3=None):
+    """Red de cauces activos de cada simulación y cómo cambia respecto a la menor (RF-09.6).
+
+    Solo se comparan simulaciones sobre el mismo DEM (el de la primera).
+    """
+    simulaciones = list(
+        escenario.simulaciones.select_related("modelo_elevacion").order_by(
+            "precipitacion_mm", "creado"
+        )
+    )
+    if not simulaciones:
+        return CambiosDeRutas(0.0, [], 0)
+    dem = simulaciones[0].modelo_elevacion
+    mismas = [s for s in simulaciones if s.modelo_elevacion_id == dem.pk]
+    umbral = float(umbral_m3 or umbral_sugerido_m3(mismas))
+
+    grid = dem.grid
+    relleno = flujo.rellenar_depresiones(grid)
+    direccion = flujo.direccion_d8(relleno)
+    paso = sum(abs(p) for p in grid.paso_en_metros()) / 2
+    filas, base = [], None
+    for simulacion in mismas:
+        red, volumen = motor_escenarios.red_activa(
+            relleno, direccion, simulacion.grid_escurrimiento.z, umbral
+        )
+        base = red if base is None else base
+        geojson = None
+        if grid.crs:
+            tramos = flujo.rutas(grid, direccion, volumen, red)
+            geojson = flujo.a_geojson(grid, tramos)
+        filas.append(
+            RutasDeSimulacion(
+                simulacion, motor_escenarios.cambios_respecto_a(base, red, paso), geojson
+            )
+        )
+    return CambiosDeRutas(umbral, filas, len(simulaciones) - len(mismas))

@@ -4,7 +4,10 @@
 
 {% block contenido %}
 <h1>Reportes</h1>
-<p class="text-body-secondary">Cada reporte se ve aquí y se descarga en PDF o Excel.</p>
+<p class="text-body-secondary">
+  Cada reporte se ve aquí y se descarga en PDF o Excel, con sus estadísticas, gráficas y
+  mapas (RF-10.7, 10.8).
+</p>
 <div class="list-group col-lg-8">
   <a class="list-group-item list-group-item-action" href="{% url 'reportes:topografia' %}">
     <div class="fw-semibold">Topografía del terreno</div>
@@ -17,6 +20,10 @@
   <a class="list-group-item list-group-item-action" href="{% url 'reportes:precipitacion' %}">
     <div class="fw-semibold">Precipitación</div>
     <div class="small text-body-secondary">Eventos de lluvia de una estación en un periodo (RF-10.3)</div>
+  </a>
+  <a class="list-group-item list-group-item-action" href="{% url 'reportes:flujo' %}">
+    <div class="fw-semibold">Dirección y acumulación del flujo</div>
+    <div class="small text-body-secondary">Puntos de concentración, cauces y direcciones, con mapas (RF-10.4)</div>
   </a>
   <a class="list-group-item list-group-item-action" href="{% url 'reportes:volumen' %}">
     <div class="fw-semibold">Volumen escurrido</div>

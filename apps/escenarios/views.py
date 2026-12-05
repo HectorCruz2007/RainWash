@@ -79,6 +79,7 @@ class DetalleEscenario(LoginRequiredMixin, DetailView):
             self.object.parcela.propietario_id
         )
         if comparacion.filas:
+            contexto["rutas"] = self._rutas()
             contexto["url_plotly"] = graficas.URL_PLOTLY_JS
             contexto["graficas"] = [
                 graficas.lluvia_contra_escurrimiento(comparacion),
@@ -86,6 +87,28 @@ class DetalleEscenario(LoginRequiredMixin, DetailView):
                 graficas.volumenes_y_areas(comparacion),
             ]
         return contexto
+
+
+    def _rutas(self):
+        """Cambios de rutas entre las simulaciones (RF-09.6) y los datos del mapa."""
+        try:
+            umbral = float(self.request.GET.get("umbral_m3", "")) or None
+        except ValueError:
+            umbral = None
+        cambios = servicios.cambios_de_rutas(self.object, umbral)
+        capas = [
+            {
+                "nombre": f"P = {fila.simulacion.precipitacion_mm:.1f} mm "
+                f"({fila.cambio.celdas} {'celda' if fila.cambio.celdas == 1 else 'celdas'})",
+                "geojson": fila.geojson,
+            }
+            for fila in cambios.filas
+            if fila.geojson
+        ]
+        return {
+            "cambios": cambios,
+            "mapa": {"parcela": self.object.parcela.geometria, "capas": capas} if capas else None,
+        }
 
 
 class GenerarEscenario(LoginRequiredMixin, PuedeRegistrarMixin, View):

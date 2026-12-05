@@ -12,7 +12,7 @@ from apps.comun.plotly import URL_PLOTLY_JS
 from apps.cuentas.permisos import PuedeRegistrarMixin, exigir_edicion
 from apps.parcelas.activa import CLAVE_SESION
 
-from . import analisis, mapas, servicios, visor3d
+from . import analisis, exportar, mapas, servicios, visor3d
 from .forms import AnalizarForm, DescargarDEMForm, GenerarDesdePuntosForm, ImportarGeoTIFFForm
 from .models import ModeloElevacion
 
@@ -69,6 +69,7 @@ def datos_del_mapa(modelo, analisis_reciente):
                 "nombre": variable.nombre,
                 "descripcion": variable.descripcion,
                 "url": reverse("terreno:mapa", args=[modelo.pk, variable.clave]),
+                "url_exportar": reverse("terreno:exportar_mapa", args=[modelo.pk, variable.clave]),
                 "leyenda": {
                     "titulo": leyenda.titulo,
                     "unidad": leyenda.unidad,
@@ -98,6 +99,34 @@ class MapaPNGView(ModelosVisiblesMixin, View):
             raise Http404(str(error)) from None
         respuesta = HttpResponse(contenido, content_type="image/png")
         respuesta["Content-Disposition"] = f'inline; filename="{variable}-{modelo.pk}.png"'
+        return respuesta
+
+
+class ExportarMapaView(ModelosVisiblesMixin, View):
+    """Lámina del mapa para descargar en PNG o PDF (RF-07.10)."""
+
+    def get(self, request, pk, variable):
+        modelo = get_object_or_404(self.get_queryset(), pk=pk)
+        if variable not in mapas.VARIABLES:
+            raise Http404("Variable desconocida.")
+        formato = request.GET.get("formato", "png")
+        if formato not in ("png", "pdf"):
+            raise Http404("Formato desconocido.")
+        try:
+            lamina = exportar.lamina(
+                modelo, modelo.analisis.first(), variable, rutas=request.GET.get("rutas") != "0"
+            )
+        except ValueError as error:
+            raise Http404(str(error)) from None
+        if formato == "pdf":
+            titulo = f"{mapas.VARIABLES[variable].nombre} · {modelo.parcela.nombre}"
+            contenido, tipo = exportar.pdf_bytes(lamina, titulo), "application/pdf"
+        else:
+            contenido, tipo = exportar.png_bytes(lamina), "image/png"
+        respuesta = HttpResponse(contenido, content_type=tipo)
+        respuesta["Content-Disposition"] = (
+            f'attachment; filename="mapa-{variable}-{modelo.pk}.{formato}"'
+        )
         return respuesta
 
 

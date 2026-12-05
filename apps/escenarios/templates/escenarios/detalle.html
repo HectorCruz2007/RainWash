@@ -1,4 +1,5 @@
-{% extends "base.html" %}
+{% extends "base_mapa.html" %}
+{% load static %}
 
 {% block titulo %}{{ escenario.nombre }}{% endblock %}
 
@@ -77,7 +78,52 @@
 <div class="row g-4 mt-1">
   {% for grafica in graficas %}<div class="col-xl-6">{{ grafica|safe }}</div>{% endfor %}
 </div>
+
+<h2 class="h3 mt-5">Cambios en las rutas de escurrimiento</h2>
+<p class="text-body-secondary col-lg-10">
+  Con lluvia uniforme el agua baja por los mismos caminos (D8), pero con más lluvia cada camino
+  junta más agua. Una ruta está activa donde se acumulan al menos
+  <strong>{{ rutas.cambios.umbral_m3|floatformat:"1g" }} m³</strong> de escurrimiento. Se compara cada
+  simulación con la de menor lluvia (RF-09.6).
+</p>
+<form method="get" class="row g-2 align-items-end mb-3">
+  <div class="col-sm-5 col-lg-3">
+    <label class="form-label" for="umbral_m3">Umbral de ruta activa (m³)</label>
+    <input class="form-control" id="umbral_m3" name="umbral_m3" type="number" min="0.1" step="any"
+           value="{{ rutas.cambios.umbral_m3|floatformat:'1u' }}">
+  </div>
+  <div class="col-auto"><button class="btn btn-outline-primary" type="submit">Recalcular</button></div>
+</form>
+<div class="table-responsive">
+  <table class="table table-sm align-middle">
+    <thead><tr><th>Lluvia</th><th class="text-end">Celdas de ruta activa</th><th class="text-end">Longitud aprox. (m)</th>
+      <th class="text-end">Nuevas respecto a la menor</th><th class="text-end">Dejan de estar activas</th></tr></thead>
+    <tbody>
+      {% for fila in rutas.cambios.filas %}
+      <tr>
+        <td>{{ fila.simulacion.precipitacion_mm|floatformat:1 }} mm</td>
+        <td class="text-end">{{ fila.cambio.celdas }}</td>
+        <td class="text-end">{{ fila.cambio.longitud_m|floatformat:"0g" }}</td>
+        <td class="text-end">{% if forloop.first %}—{% else %}{{ fila.cambio.nuevas }}{% endif %}</td>
+        <td class="text-end">{% if forloop.first %}—{% else %}{{ fila.cambio.perdidas }}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if rutas.cambios.otro_dem %}
+<p class="small text-body-secondary">{{ rutas.cambios.otro_dem }} simulación(es) usan otro DEM y no se comparan aquí.</p>
+{% endif %}
+{% if rutas.mapa %}
+<div id="mapa-rutas" class="rounded border" style="height: 460px"></div>
+<p class="small text-body-secondary mt-2">Cada lluvia es una capa: actívalas en el control del mapa. Más oscuro, más lluvia.</p>
+{{ rutas.mapa|json_script:"datos-rutas" }}
+{% endif %}
 {% else %}
 <p>Este escenario no tiene simulaciones.{% if puede_editar %} <a href="{% url 'escenarios:editar' escenario.pk %}">Agrega algunas</a>.{% endif %}</p>
 {% endif %}
+{% endblock %}
+
+{% block scripts_mapa %}
+{% if rutas.mapa %}<script src="{% static 'js/escenarios.js' %}"></script>{% endif %}
 {% endblock %}

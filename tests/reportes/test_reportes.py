@@ -59,7 +59,7 @@ def test_exportadores_con_texto_en_espanol(estacion):
     reporte = reporte_precipitacion(estacion)
     assert pdf.exportar(reporte).startswith(b"%PDF")
     libro = load_workbook(BytesIO(excel.exportar(reporte)))
-    assert libro.sheetnames == ["Reporte", "Datos"]
+    assert libro.sheetnames == ["Reporte", "Datos", "Gráficas"]  # RF-10.7
     assert libro["Reporte"]["A1"].value == "Reporte de precipitación · Estación Ñuñoa"
     assert libro["Datos"].max_row == 4  # encabezado + 3 eventos
 

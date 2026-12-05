@@ -41,6 +41,17 @@ class FiltroTerrenoForm(BootstrapMixin, forms.Form):
         self.fields["modelo"].label_from_instance = lambda m: f"{m.parcela.nombre} · {m.nombre}"
 
 
+class FiltroFlujoForm(FiltroTerrenoForm):
+    """Solo los DEM que ya tienen análisis de flujo."""
+
+    def __init__(self, *args, usuario, **kwargs):
+        super().__init__(*args, usuario=usuario, **kwargs)
+        self.fields["modelo"].queryset = self.fields["modelo"].queryset.filter(
+            analisis__isnull=False
+        ).distinct()
+        self.fields["modelo"].help_text = "Solo los DEM ya analizados (Terreno → Analizar)."
+
+
 class FiltroVolumenForm(BootstrapMixin, forms.Form):
     """Un escenario, o una parcela con sus simulaciones de un periodo."""
 
