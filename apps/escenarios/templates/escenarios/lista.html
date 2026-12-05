@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block titulo %}Escenarios{% endblock %}
+
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="mb-0">Escenarios de lluvia</h1>
+  {% if user.puede_registrar %}
+  <div class="d-flex gap-2">
+    <a class="btn btn-success" href="{% url 'escenarios:generar' %}">Generar escenario</a>
+    <a class="btn btn-outline-success" href="{% url 'escenarios:nuevo' %}">Agrupar simulaciones</a>
+  </div>
+  {% endif %}
+</div>
+<p class="text-body-secondary">
+  Un escenario reúne simulaciones de la misma parcela para comparar volúmenes, áreas de
+  acumulación y gráficas de lluvia contra escurrimiento. El historial completo está en
+  <a href="{% url 'simulacion:lista' %}">Simulaciones</a>.
+</p>
+
+{% if escenarios %}
+<div class="table-responsive">
+  <table class="table table-hover align-middle">
+    <thead><tr><th>Escenario</th><th>Parcela</th><th>Periodo agrícola</th><th class="text-end">Simulaciones</th><th>Creado</th></tr></thead>
+    <tbody>
+      {% for escenario in escenarios %}
+      <tr>
+        <td><a href="{% url 'escenarios:detalle' escenario.pk %}">{{ escenario.nombre }}</a></td>
+        <td>{{ escenario.parcela.nombre }}</td>
+        <td>{{ escenario.periodo.nombre|default:"—" }}</td>
+        <td class="text-end">{{ escenario.simulaciones.all|length }}</td>
+        <td>{{ escenario.creado|date:"Y-m-d H:i" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p>Todavía no hay escenarios.</p>
+{% endif %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-5 mb-3">
+  <h2 class="h3 mb-0">Periodos agrícolas</h2>
+  <div class="d-flex gap-2">
+    {% if periodos %}<a class="btn btn-outline-primary" href="{% url 'escenarios:periodos' %}">Comparar periodos</a>{% endif %}
+    {% if user.puede_registrar %}<a class="btn btn-outline-success" href="{% url 'escenarios:periodo_nuevo' %}">Nuevo periodo</a>{% endif %}
+  </div>
+</div>
+{% if periodos %}
+<div class="table-responsive">
+  <table class="table align-middle">
+    <thead><tr><th>Periodo</th><th>Parcela</th><th>Cultivo</th><th>Inicio</th><th>Fin</th><th></th></tr></thead>
+    <tbody>
+      {% for periodo in periodos %}
+      <tr>
+        <td>{{ periodo.nombre }}</td>
+        <td>{{ periodo.parcela.nombre }}</td>
+        <td>{{ periodo.cultivo|default:"—" }}</td>
+        <td>{{ periodo.inicio|date:"Y-m-d" }}</td>
+        <td>{{ periodo.fin|date:"Y-m-d" }}</td>
+        <td class="text-end">
+          {% if user.edita_todo or periodo.parcela.propietario_id == user.pk and user.puede_registrar %}
+          <a class="btn btn-sm btn-outline-secondary" href="{% url 'escenarios:periodo_editar' periodo.pk %}">Editar</a>
+          <a class="btn btn-sm btn-outline-danger" href="{% url 'escenarios:periodo_borrar' periodo.pk %}">Borrar</a>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p>Registra los periodos agrícolas (ciclos de cultivo) para comparar sus resultados.</p>
+{% endif %}
+{% endblock %}

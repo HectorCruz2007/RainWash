@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block titulo %}Reportes{% endblock %}
+
+{% block contenido %}
+<h1>Reportes</h1>
+<p class="text-body-secondary">Cada reporte se ve aquí y se descarga en PDF o Excel.</p>
+<div class="list-group col-lg-8">
+  <a class="list-group-item list-group-item-action" href="{% url 'reportes:topografia' %}">
+    <div class="fw-semibold">Topografía del terreno</div>
+    <div class="small text-body-secondary">Elevaciones, puntos críticos, puntos más altos y más bajos, depresiones (RF-10.1)</div>
+  </a>
+  <a class="list-group-item list-group-item-action" href="{% url 'reportes:pendientes' %}">
+    <div class="fw-semibold">Pendientes y elevaciones</div>
+    <div class="small text-body-secondary">Área por clase de pendiente y por banda de elevación (RF-10.2)</div>
+  </a>
+  <a class="list-group-item list-group-item-action" href="{% url 'reportes:precipitacion' %}">
+    <div class="fw-semibold">Precipitación</div>
+    <div class="small text-body-secondary">Eventos de lluvia de una estación en un periodo (RF-10.3)</div>
+  </a>
+  <a class="list-group-item list-group-item-action" href="{% url 'reportes:volumen' %}">
+    <div class="fw-semibold">Volumen escurrido</div>
+    <div class="small text-body-secondary">Simulaciones de un escenario o de una parcela, con volumen ∬Q dA (RF-10.5)</div>
+  </a>
+</div>
+{% endblock %}

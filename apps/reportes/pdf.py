@@ -12,8 +12,19 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, Tabl
 VERDE = colors.HexColor("#198754")
 
 
+# Las fuentes estándar de PDF solo tienen los caracteres de Windows-1252; los demás
+# saldrían como cuadros negros. Se cambian por texto equivalente.
+EQUIVALENTES = {"∬": "integral doble de ", "∇": "grad ", "β": "beta", "−": "-", "≈": "aprox. "}
+
+
 def _texto(valor):
-    return "" if valor is None else escape(str(valor))
+    if valor is None:
+        return ""
+    texto = str(valor)
+    for simbolo, equivalente in EQUIVALENTES.items():
+        texto = texto.replace(simbolo, equivalente)
+    texto = texto.encode("cp1252", errors="replace").decode("cp1252")
+    return escape(texto)
 
 
 def _tabla_de_pares(pares, estilo):

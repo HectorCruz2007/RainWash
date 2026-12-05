@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block titulo %}Comparar periodos agrícolas{% endblock %}
+
+{% block contenido %}
+<h1>Comparar periodos agrícolas</h1>
+{% if parcela %}
+<form method="get" class="row g-2 align-items-end mb-3">
+  <div class="col-md-5">
+    <label class="form-label" for="parcela">Parcela</label>
+    <select class="form-select" id="parcela" name="parcela" onchange="this.form.submit()">
+      {% for opcion in parcelas %}<option value="{{ opcion.pk }}" {% if opcion.pk == parcela.pk %}selected{% endif %}>{{ opcion.nombre }}</option>{% endfor %}
+    </select>
+  </div>
+</form>
+<p class="text-body-secondary">
+  La lluvia registrada suma los eventos de las estaciones de la parcela dentro de cada periodo.
+  Los resultados simulados son los de los escenarios asignados al periodo.
+</p>
+<div class="table-responsive">
+  <table class="table table-striped align-middle">
+    <thead><tr><th>Periodo</th><th>Cultivo</th><th class="text-end">Eventos</th><th class="text-end">Lluvia registrada (mm)</th>
+      <th class="text-end">Simulaciones</th><th class="text-end">Volumen total (m³)</th><th class="text-end">Volumen medio (m³)</th><th class="text-end">C medio</th></tr></thead>
+    <tbody>
+      {% for r in resumenes %}
+      <tr>
+        <td>{{ r.periodo }}</td><td>{{ r.periodo.cultivo|default:"—" }}</td>
+        <td class="text-end">{{ r.eventos }}</td><td class="text-end">{{ r.lluvia_registrada_mm|floatformat:1 }}</td>
+        <td class="text-end">{{ r.simulaciones }}</td><td class="text-end">{{ r.volumen_total_m3|floatformat:"1g" }}</td>
+        <td class="text-end">{{ r.volumen_medio_m3|floatformat:"1g" }}</td><td class="text-end">{{ r.coeficiente_medio|floatformat:3 }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<script src="{{ url_plotly }}"></script>
+{{ grafica|safe }}
+{% else %}
+<p>No hay periodos agrícolas registrados. {% if user.puede_registrar %}<a href="{% url 'escenarios:periodo_nuevo' %}">Registra uno</a>.{% endif %}</p>
+{% endif %}
+{% endblock %}

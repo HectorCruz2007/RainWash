@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block titulo %}{% if object %}Editar periodo{% else %}Nuevo periodo agrícola{% endif %}{% endblock %}
+
+{% block contenido %}
+<h1>{% if object %}Editar periodo{% else %}Nuevo periodo agrícola{% endif %}</h1>
+<form method="post" class="col-lg-6">
+  {% csrf_token %}
+  {% for campo in form %}{% include "componentes/campo.html" %}{% endfor %}
+  <button class="btn btn-success" type="submit">Guardar</button>
+  <a class="btn btn-outline-secondary" href="{% url 'escenarios:lista' %}">Cancelar</a>
+</form>
+{% endblock %}
