@@ -1,14 +1,23 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.shortcuts import redirect, render
+from django.http import Http404
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views import View
 from django.views.generic import DetailView, ListView
 
 from apps.cuentas.permisos import PuedeRegistrarMixin
+from apps.lluvia.models import EventoLluvia
+from apps.parcelas.models import Parcela
 
-from .forms import SimulacionForm
+from .forms import EscenariosEventoForm, SimulacionForm
 from .models import Simulacion
-from .servicios import SimulacionInvalida, ejecutar_simulacion
+from .servicios import (
+    SimulacionInvalida,
+    comparar_escenarios_de_evento,
+    ejecutar_escenarios_de_evento,
+    ejecutar_simulacion,
+)
 
 
 class SimulacionesVisiblesMixin(LoginRequiredMixin):
@@ -67,3 +76,78 @@ class SimulacionCreateView(LoginRequiredMixin, PuedeRegistrarMixin, View):
         if activa:
             inicial["parcela"] = activa
         return SimulacionForm(initial=inicial, usuario=request.user)
+
+
+class EscenariosEventoView(LoginRequiredMixin, PuedeRegistrarMixin, View):
+    """Ejecuta los escenarios bajo, medio y alto de un evento de lluvia."""
+
+    template_name = "simulacion/escenarios.html"
+
+    def get(self, request):
+        form = EscenariosEventoForm(usuario=request.user)
+        evento = request.GET.get("evento")
+        if evento:
+            form.fields["evento"].initial = evento
+        return render(request, self.template_name, {"form": form})
+
+    def post(self, request):
+        form = EscenariosEventoForm(request.POST, usuario=request.user)
+        if form.is_valid():
+            try:
+                simulaciones = ejecutar_escenarios_de_evento(
+                    evento=form.cleaned_data["evento"],
+                    parcela=form.cleaned_data["parcela"],
+                    modelo_elevacion=form.cleaned_data["modelo_elevacion"],
+                    suelo=form.cleaned_data["suelo"],
+                )
+            except SimulacionInvalida as error:
+                form.add_error(None, str(error))
+            else:
+                messages.success(
+                    request, f"Se ejecutaron {len(simulaciones)} escenarios."
+                )
+                url = reverse("simulacion:comparar")
+                evento = form.cleaned_data["evento"]
+                parcela = form.cleaned_data["parcela"]
+                return redirect(f"{url}?evento={evento.pk}&parcela={parcela.pk}")
+        return render(request, self.template_name, {"form": form})
+
+
+class SimulacionCompararView(LoginRequiredMixin, View):
+    """Compara las últimas simulaciones de los escenarios de un evento."""
+
+    template_name = "simulacion/comparar.html"
+
+    def get(self, request):
+        evento_id = request.GET.get("evento")
+        parcela_id = request.GET.get("parcela")
+        if not evento_id or not parcela_id:
+            messages.info(request, "Elige un evento para comparar sus escenarios.")
+            return redirect("simulacion:escenarios")
+
+        evento = get_object_or_404(EventoLluvia, pk=evento_id)
+        parcela = get_object_or_404(
+            Parcela.objects.visibles_para(request.user), pk=parcela_id
+        )
+        if evento.estacion.parcela_id not in (None, parcela.pk):
+            raise Http404
+        comparacion, simulaciones = comparar_escenarios_de_evento(
+            evento=evento,
+            parcela=parcela,
+            usuario=request.user,
+        )
+        filas = (
+            list(zip(comparacion.filas, simulaciones, strict=True))
+            if comparacion
+            else []
+        )
+        return render(
+            request,
+            self.template_name,
+            {
+                "evento": evento,
+                "parcela": parcela,
+                "comparacion": comparacion,
+                "filas": filas,
+            },
+        )

@@ -6,7 +6,12 @@
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h1 class="mb-0">Simulaciones</h1>
   {% if user.puede_registrar %}
-  <a class="btn btn-success" href="{% url 'simulacion:nueva' %}">Nueva simulación</a>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-success" href="{% url 'simulacion:escenarios' %}">
+      Escenarios de un evento
+    </a>
+    <a class="btn btn-success" href="{% url 'simulacion:nueva' %}">Nueva simulación</a>
+  </div>
   {% endif %}
 </div>
 
@@ -16,9 +21,11 @@
     <tr>
       <th>Parcela</th>
       <th>Fecha</th>
+      <th>Escenario</th>
       <th>CN</th>
       <th>Lluvia (mm)</th>
       <th>Volumen (m³)</th>
+      <th>Caudal pico (m³/s)</th>
       <th>Dato</th>
       <th></th>
     </tr>
@@ -28,9 +35,11 @@
     <tr>
       <td><a href="{% url 'simulacion:detalle' simulacion.pk %}">{{ simulacion.parcela }}</a></td>
       <td>{{ simulacion.creado }}</td>
+      <td>{{ simulacion.escenario|default:"—" }}</td>
       <td>{{ simulacion.cn|floatformat:0 }}</td>
       <td>{{ simulacion.precipitacion_mm|floatformat:1 }}</td>
       <td>{{ simulacion.volumen_m3|floatformat:1 }}</td>
+      <td>{{ simulacion.caudal_pico_m3_s|floatformat:3 }}</td>
       <td>
         {% if simulacion.es_estimado %}
         <span class="badge text-bg-warning">Estimado</span>
