@@ -2,14 +2,17 @@ import logging
 
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.shortcuts import get_object_or_404, redirect
+from django.http import Http404, HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views import View
 from django.views.generic import DetailView, FormView, ListView
 
+from apps.comun.plotly import URL_PLOTLY_JS
 from apps.cuentas.permisos import PuedeRegistrarMixin, exigir_edicion
 from apps.parcelas.activa import CLAVE_SESION
 
-from . import analisis, servicios
+from . import analisis, mapas, servicios, visor3d
 from .forms import AnalizarForm, DescargarDEMForm, GenerarDesdePuntosForm, ImportarGeoTIFFForm
 from .models import ModeloElevacion
 
@@ -46,12 +49,96 @@ class ModeloElevacionDetailView(ModelosVisiblesMixin, DetailView):
         contexto["form_analisis"] = AnalizarForm(
             initial={"umbral_celdas": analisis.umbral_sugerido(self.object)}
         )
-        if contexto["analisis"]:
-            contexto["datos_mapa"] = {
-                "parcela": self.object.parcela.geometria,
-                "rutas": contexto["analisis"].rutas,
-            }
+        if self.object.crs:
+            contexto["datos_mapa"] = datos_del_mapa(self.object, contexto["analisis"])
         return contexto
+
+
+def datos_del_mapa(modelo, analisis_reciente):
+    """Lo que necesita static/js/terreno.js: capas en PNG, leyendas, rutas y parcela."""
+    variables = []
+    for variable in mapas.disponibles(analisis_reciente):
+        try:
+            valores = mapas.matriz_de(variable.clave, modelo, analisis_reciente)
+            leyenda = mapas.leyenda(variable.clave, valores)
+        except ValueError:  # la variable no tiene datos en este DEM (p. ej. sin depresiones)
+            continue
+        variables.append(
+            {
+                "clave": variable.clave,
+                "nombre": variable.nombre,
+                "descripcion": variable.descripcion,
+                "url": reverse("terreno:mapa", args=[modelo.pk, variable.clave]),
+                "leyenda": {
+                    "titulo": leyenda.titulo,
+                    "unidad": leyenda.unidad,
+                    "colores": leyenda.colores,
+                    "logaritmica": leyenda.logaritmica,
+                },
+            }
+        )
+    return {
+        "parcela": modelo.parcela.geometria,
+        "limites": mapas.limites(modelo.grid),
+        "variables": variables,
+        "rutas": analisis_reciente.rutas if analisis_reciente else None,
+    }
+
+
+class MapaPNGView(ModelosVisiblesMixin, View):
+    """Una variable del DEM como imagen PNG para L.imageOverlay (RF-07)."""
+
+    def get(self, request, pk, variable):
+        modelo = get_object_or_404(self.get_queryset(), pk=pk)
+        if variable not in mapas.VARIABLES:
+            raise Http404("Variable desconocida.")
+        try:
+            contenido, _, _ = mapas.png(variable, modelo, modelo.analisis.first())
+        except ValueError as error:
+            raise Http404(str(error)) from None
+        respuesta = HttpResponse(contenido, content_type="image/png")
+        respuesta["Content-Disposition"] = f'inline; filename="{variable}-{modelo.pk}.png"'
+        return respuesta
+
+
+class Visor3DView(ModelosVisiblesMixin, View):
+    """El terreno en 3D con la variable y las capas elegidas (RF-02.4, 02.5, 02.10, 05.10)."""
+
+    CAPAS = {
+        "extremos": "Picos y valles",
+        "rutas": "Rutas de escurrimiento",
+        "concentracion": "Puntos de concentración",
+    }
+
+    def get(self, request, pk):
+        modelo = get_object_or_404(self.get_queryset(), pk=pk)
+        analisis_reciente = modelo.analisis.first()
+        # La dirección D8 es categórica: en 3D se entiende mejor con las rutas.
+        disponibles = [v for v in mapas.disponibles(analisis_reciente) if not v.categorica]
+        color = request.GET.get("color", "elevacion")
+        if color not in {v.clave for v in disponibles}:
+            color = "elevacion"
+        capas = request.GET.getlist("capas") if "color" in request.GET else ["extremos", "rutas"]
+        capas = [c for c in capas if c in self.CAPAS]
+        try:
+            exageracion = min(max(float(request.GET["exageracion"]), 0.5), 20.0)
+        except (KeyError, ValueError):
+            exageracion = visor3d.exageracion_automatica(modelo.grid)
+        figura = visor3d.figura(
+            modelo, analisis_reciente, color=color, exageracion=exageracion, capas=capas
+        )
+        contexto = {
+            "object": modelo,
+            "analisis": analisis_reciente,
+            "variables": disponibles,
+            "color": color,
+            "capas": capas,
+            "opciones_capas": self.CAPAS,
+            "exageracion": exageracion,
+            "grafica": visor3d.html(figura),
+            "url_plotly": URL_PLOTLY_JS,
+        }
+        return render(request, "terreno/visor3d.html", contexto)
 
 
 class AnalizarView(LoginRequiredMixin, View):

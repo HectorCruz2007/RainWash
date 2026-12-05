@@ -1,16 +1,15 @@
 """Gráficas de Plotly para escenarios y periodos (RF-09.7).
 
 Cada función devuelve el HTML de un <div>; la plantilla carga plotly.js una sola vez
-desde la CDN con la versión que corresponde al paquete instalado (URL_PLOTLY_JS).
+desde la CDN (apps.comun.plotly.URL_PLOTLY_JS).
 """
 
 import plotly.graph_objects as go
-from plotly.offline import get_plotlyjs_version
 from plotly.subplots import make_subplots
 
+from apps.comun.plotly import URL_PLOTLY_JS  # noqa: F401  (lo usan las vistas)
 from motor.escenarios import curva_lluvia_escurrimiento
 
-URL_PLOTLY_JS = f"https://cdn.plot.ly/plotly-{get_plotlyjs_version()}.min.js"
 AZUL, VERDE, CAFE, GRIS = "#0d6efd", "#198754", "#a0522d", "#6c757d"
 
 

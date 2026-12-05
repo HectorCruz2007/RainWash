@@ -136,10 +136,10 @@ cuánta escurre y dónde se acumula o erosiona.
 Python 3.12, Django 5.2 y SQLite en desarrollo. El historial de cambios usa
 django-simple-history. Los cálculos geográficos usan pyproj y shapely; la interpolación,
 scipy; los archivos KML se leen con defusedxml, las descargas usan requests y los
-mosaicos de WorldCover se leen con rasterio. Las gráficas usan Plotly. Los reportes se
-exportan con ReportLab (PDF) y openpyxl (Excel). Las pruebas usan pytest y el estilo se
-revisa con ruff. La interfaz usa Bootstrap 5, y los mapas, Leaflet con Leaflet-Geoman para
-dibujar.
+mosaicos de WorldCover se leen con rasterio. Las gráficas y el visor 3D usan Plotly, y
+los mapas en PNG, Pillow. Los reportes se exportan con ReportLab (PDF) y openpyxl (Excel).
+Las pruebas usan pytest y el estilo se revisa con ruff. La interfaz usa Bootstrap 5, y los
+mapas, Leaflet con Leaflet-Geoman para dibujar.
 Los mapas y las gráficas necesitan internet para cargar Leaflet, Plotly y los mosaicos de
 fondo.
 
@@ -252,6 +252,22 @@ python scripts/videos_pendientes.py A --carpeta RUTA  # oculta los que ya están
 - "Generar desde puntos" en `/terreno/` (RF-02.3): crea un DEM estimado con la
   interpolación de los puntos de la parcela (spline de placa delgada, día 3 de A).
 
+**Día 5 (B):** mapas de variables y visor 3D.
+
+- `apps/terreno/mapas.py` (RF-05.1, RF-07.1 a 07.7): elevación, pendiente, dirección del
+  flujo, acumulación, zonas de concentración y depresiones como imágenes PNG con escala
+  de colores, reproyectadas a longitud y latitud para ponerlas sobre el fondo del mapa.
+  En la página del DEM se elige la variable, se ajusta la transparencia, cada una trae
+  su leyenda y las rutas se muestran u ocultan con el control de capas. Sin análisis
+  solo hay elevación y pendiente.
+- `apps/terreno/visor3d.py` (RF-02.4 a 02.8, 02.10, 05.10): "Ver en 3D" muestra la
+  superficie con Plotly (acercar, alejar, rotar e inclinar con el ratón), coloreada por
+  elevación, pendiente, acumulación o depresiones, con picos y valles, rutas de
+  escurrimiento y puntos de concentración encima. La exageración vertical se calcula
+  sola para que un terreno casi plano se vea con relieve, y se puede cambiar.
+- `apps/comun/plotly.py`: la dirección de plotly.js que usan todas las páginas con
+  gráficas.
+
 ## Estructura
 
 La estructura completa está en `tree.txt`. Cada carpeta tiene un responsable:
@@ -264,7 +280,7 @@ La estructura completa está en `tree.txt`. Cada carpeta tiene un responsable:
 | `apps/escenarios/` | A | Escenarios de lluvia y periodos agrícolas (RF-09) |
 | `apps/lluvia/` | C | Estaciones y eventos de lluvia (RF-04) |
 | `apps/parcelas/` | A | Parcelas y puntos de elevación sobre el mapa (RF-01) |
-| `apps/terreno/` | B | Modelos de elevación, análisis topográfico y DEM desde puntos (RF-02, RF-05) |
+| `apps/terreno/` | B | Modelos de elevación, análisis topográfico, DEM desde puntos, mapas y visor 3D (RF-02, RF-05, RF-07) |
 | `apps/reportes/` | A | Reportes y su exportación a PDF y Excel (RF-10) |
 | `apps/simulacion/` | C | Simulaciones de escurrimiento SCS-CN (RF-06) |
 | `apps/suelos/` | C | Suelos, cultivo y cobertura (RF-03); `prellenado.py` (A) consulta las fuentes |

@@ -88,23 +88,42 @@
     <div class="small">Profundidad máxima {{ analisis.profundidad_maxima_m|floatformat:2 }} m</div>
   </div></div>
 </div>
-{% if analisis.rutas %}
-<div id="mapa-flujo" class="rounded border" style="height: 460px"></div>
+<p class="small text-body-secondary">Calculado el {{ analisis.creado|date:"d/m/Y H:i" }}.</p>
+{% else %}
+<p>Todavía no se ha analizado este DEM. Sin análisis, el mapa muestra solo elevación y pendiente.</p>
+{% endif %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mt-4 mb-2">
+  <h2 class="h3 mb-0">Mapas</h2>
+  <a class="btn btn-outline-primary" href="{% url 'terreno:visor3d' object.pk %}">Ver en 3D</a>
+</div>
+{% if datos_mapa %}
+<div class="row g-2 align-items-end mb-2">
+  <div class="col-md-5">
+    <label class="form-label" for="variable-mapa">Variable</label>
+    <select class="form-select" id="variable-mapa">
+      {% for variable in datos_mapa.variables %}<option value="{{ variable.clave }}">{{ variable.nombre }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-4">
+    <label class="form-label" for="opacidad-mapa">Transparencia</label>
+    <input class="form-range" id="opacidad-mapa" type="range" min="0.2" max="1" step="0.05" value="0.75">
+  </div>
+</div>
+<p class="small text-body-secondary" id="descripcion-variable"></p>
+<div id="mapa-flujo" class="rounded border" style="height: 520px"></div>
 <p class="small text-body-secondary mt-2">
-  Líneas azules: rutas de escurrimiento (más gruesas donde se acumula más agua).
-  Círculos rojos: puntos de concentración (salidas y pozos).
+  Cambia el fondo (calles, satélite o topográfico) y muestra u oculta las rutas con el control de
+  capas. Líneas azules: rutas de escurrimiento, más gruesas donde se acumula más agua. Círculos
+  rojos: puntos de concentración (salidas y pozos).
 </p>
 {{ datos_mapa|json_script:"datos-flujo" }}
 {% else %}
 <p class="text-body-secondary">Este DEM no tiene sistema de coordenadas: no se puede dibujar sobre el mapa.</p>
 {% endif %}
-<p class="small text-body-secondary">Calculado el {{ analisis.creado|date:"d/m/Y H:i" }}.</p>
-{% else %}
-<p>Todavía no se ha analizado este DEM.</p>
-{% endif %}
 {% endblock %}
 
 {% block scripts_mapa %}
-{% if analisis.rutas %}<script src="{% static 'js/terreno.js' %}"></script>{% endif %}
+{% if datos_mapa %}<script src="{% static 'js/terreno.js' %}"></script>{% endif %}
 {% endblock %}
 
