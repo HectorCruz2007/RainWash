@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block titulo %}Escenarios de un evento{% endblock %}
+
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="mb-0">Escenarios de un evento</h1>
+  <a class="btn btn-outline-secondary" href="{% url 'simulacion:lista' %}">Volver</a>
+</div>
+
+<p class="text-body-secondary col-lg-8">
+  Se ejecutan tres simulaciones a partir de la lluvia de un evento registrado:
+  bajo (80 %), medio (100 %) y alto (120 %). La duración se mantiene y la
+  intensidad se recalcula con P / duración. Todos los resultados son
+  <span class="badge text-bg-warning">estimaciones</span>.
+</p>
+
+<form method="post" class="col-lg-8">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button class="btn btn-success" type="submit">Ejecutar escenarios</button>
+  <a class="btn btn-outline-secondary" href="{% url 'simulacion:lista' %}">Cancelar</a>
+</form>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block titulo %}Comparación de escenarios{% endblock %}
+
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="mb-0">Comparación de escenarios</h1>
+    <div class="text-body-secondary">
+      {{ evento }} · {{ parcela }}
+    </div>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-success" href="{% url 'simulacion:escenarios' %}?evento={{ evento.pk }}">
+      Volver a ejecutar
+    </a>
+    <a class="btn btn-outline-secondary" href="{% url 'simulacion:lista' %}">Volver</a>
+  </div>
+</div>
+
+<p><span class="badge text-bg-warning">Estimado</span> Resultados calculados con SCS-CN, ruteo D8 y Kirpich.</p>
+
+{% if comparacion %}
+<div class="table-responsive">
+  <table class="table table-sm table-striped align-middle">
+    <thead>
+      <tr>
+        <th>Escenario</th>
+        <th>Factor</th>
+        <th>Lluvia (mm)</th>
+        <th>Volumen (m³)</th>
+        <th>Δ volumen</th>
+        <th>Caudal pico (m³/s)</th>
+        <th>Δ caudal pico</th>
+        <th>Acumulación (m³)</th>
+        <th>tc (min)</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for fila, simulacion in filas %}
+      <tr {% if fila.nombre == comparacion.base %}class="table-active"{% endif %}>
+        <td>
+          {{ fila.nombre|capfirst }}
+          {% if fila.nombre == comparacion.base %}
+          <span class="badge text-bg-secondary">base</span>
+          {% endif %}
+        </td>
+        <td>{{ fila.factor|floatformat:2 }}×</td>
+        <td>{{ fila.lluvia_mm|floatformat:2 }}</td>
+        <td>{{ fila.volumen_m3|floatformat:2 }}</td>
+        <td>
+          {{ fila.delta_volumen_m3|floatformat:2 }} m³
+          {% if fila.delta_volumen_pct is not None %}
+          ({{ fila.delta_volumen_pct|floatformat:1 }} %)
+          {% endif %}
+        </td>
+        <td>{{ fila.caudal_pico_m3_s|floatformat:3 }}</td>
+        <td>
+          {{ fila.delta_caudal_pico_m3_s|floatformat:3 }} m³/s
+          {% if fila.delta_caudal_pico_pct is not None %}
+          ({{ fila.delta_caudal_pico_pct|floatformat:1 }} %)
+          {% endif %}
+        </td>
+        <td>{{ fila.acumulacion_maxima_m3|floatformat:2 }}</td>
+        <td>{{ fila.tiempo_concentracion_min|floatformat:1 }}</td>
+        <td>
+          <a href="{% url 'simulacion:detalle' simulacion.pk %}">Ver</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="text-body-secondary">
+  Todavía no hay escenarios ejecutados para este evento.
+  <a href="{% url 'simulacion:escenarios' %}?evento={{ evento.pk }}">Ejecutar escenarios</a>.
+</p>
+{% endif %}
+{% endblock %}

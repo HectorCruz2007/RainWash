@@ -150,6 +150,38 @@ cambios de rutas.
   etiqueta "Estimado". Cada simulación queda en su historial con `django-simple-history`.
   Vistas en `/simulacion/`.
 
+**Día 5 (C):** ruteo, caudal pico y escenarios.
+
+- `motor/balance.py`: escurrimiento acumulado con `flujo.acumulacion` (RF-06.8). El peso de
+  cada celda es su volumen escurrido, así que la acumulación queda en m³ y conserva el
+  volumen que drena por cada salida. También calcula el área aportante y la rejilla de
+  acumulación.
+- Caudal pico estimado con el método racional y Kirpich: `Qp = C · i · A / 3.6` y
+  `tc = 0.0195 · L^0.77 · S^-0.385`. `C = Q_medio / P`; `L` es el camino D8 más largo y
+  `S` su desnivel, con un piso de `1e-4` en terreno plano. El resultado se marca como
+  estimado.
+- App `simulacion`: guarda acumulación máxima, área aportante, longitud y pendiente del
+  flujo, tiempo de concentración, coeficiente de escurrimiento, caudal pico y la rejilla
+  acumulada. El detalle muestra estos resultados.
+- Escenarios desde eventos registrados (RF-06.1): "Escenarios de un evento" ejecuta bajo,
+  medio y alto con el 80 %, 100 % y 120 % de la precipitación del evento, manteniendo su
+  duración. La comparación (RF-06.10) está en `/simulacion/comparar/` y muestra volumen,
+  caudal pico y acumulación, con diferencias absolutas y porcentuales contra el escenario
+  base (medio).
+
+**D?a 6 (C):** resultados de simulaci?n en mapas y 3D, E2E y demo.
+
+- Resultados de escurrimiento en mapa (RF-06.11): el detalle de una simulaci?n abre un
+  mapa Leaflet con capas de escurrimiento Q(x, y) (mm) y acumulaci?n de escurrimiento
+  (m?, escala logar?tmica), reproyectadas a lon/lat. Se marca como "Estimado".
+- Resultados en 3D (RF-06.12): visor Plotly que colorea la superficie del DEM con Q o con
+  la acumulaci?n de escurrimiento de la simulaci?n seleccionada, tambi?n marcado como
+  "Estimado".
+- Prueba de punta a punta con DEM sint?tico: ejecuta la simulaci?n, guarda rejillas y
+  verifica mapa/visor 3D.
+- Comando `cargar_demo`: carga una demo local/offline (usuario, parcela, DEM desde cach?,
+  suelo, evento y simulaci?n) sin llamadas a internet.
+
 ## Tecnología
 
 Python 3.12, Django 5.2 y SQLite en desarrollo. El historial de cambios usa
@@ -301,12 +333,12 @@ La estructura completa está en `tree.txt`. Cada carpeta tiene un responsable:
 | `apps/parcelas/` | A | Parcelas y puntos de elevación sobre el mapa (RF-01) |
 | `apps/terreno/` | B | Modelos de elevación, análisis topográfico, DEM desde puntos, mapas y visor 3D (RF-02, RF-05, RF-07) |
 | `apps/reportes/` | A | Reportes y su exportación a PDF y Excel (RF-10) |
-| `apps/simulacion/` | C | Simulaciones de escurrimiento SCS-CN (RF-06) |
+| `apps/simulacion/` | C | Simulaciones, ruteo, caudal pico y escenarios de escurrimiento (RF-06) |
 | `apps/suelos/` | C | Suelos, cultivo y cobertura (RF-03); `prellenado.py` (A) consulta las fuentes |
 | `motor/` | A, B y C | Cálculo en Python puro, un módulo por responsable |
 | `motor/topografia.py` | B | Gradiente, pendiente, aspecto, Hessiana y puntos críticos |
 | `motor/flujo.py` | B | Relleno, D8, acumulación, cauces, rutas y depresiones |
-| `motor/balance.py` | C | Balance SCS-CN por celda y volumen escurrido |
+| `motor/balance.py` | C | Balance SCS-CN, ruteo, caudal pico y comparación de escenarios |
 | `motor/geodesia.py` | A | Validación de ubicaciones y superficie por el teorema de Green |
 | `motor/interpolacion.py` | A | DEM a partir de puntos (spline de placa delgada) |
 | `motor/formatos_geo.py` | A | Lectura de GeoJSON, KML y KMZ |

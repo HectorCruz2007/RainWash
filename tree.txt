@@ -98,22 +98,34 @@
 │   │   ├── vista_previa.py
 │   │   └── volumen.py
 │   ├── simulacion/
+│   │   ├── management/
+│   │   │   ├── commands/
+│   │   │   │   ├── __init__.py
+│   │   │   │   └── cargar_demo.py
+│   │   │   └── __init__.py
 │   │   ├── migrations/
 │   │   │   ├── 0001_initial.py
+│   │   │   ├── 0002_historicalsimulacion_acumulacion_maxima_m3_and_more.py
 │   │   │   └── __init__.py
 │   │   ├── templates/
 │   │   │   └── simulacion/
+│   │   │       ├── comparar.html
 │   │   │       ├── detalle.html
+│   │   │       ├── escenarios.html
 │   │   │       ├── formulario.html
-│   │   │       └── lista.html
+│   │   │       ├── lista.html
+│   │   │       ├── mapa.html
+│   │   │       └── visor3d.html
 │   │   ├── __init__.py
 │   │   ├── admin.py
 │   │   ├── apps.py
 │   │   ├── forms.py
+│   │   ├── mapas.py
 │   │   ├── models.py
 │   │   ├── servicios.py
 │   │   ├── urls.py
-│   │   └── views.py
+│   │   ├── views.py
+│   │   └── visor3d.py
 │   ├── suelos/
 │   │   ├── migrations/
 │   │   │   ├── 0001_initial.py
@@ -227,7 +239,8 @@
 │   └── inicio.html
 ├── tests/
 │   ├── balance/
-│   │   └── test_balance.py
+│   │   ├── test_balance.py
+│   │   └── test_ruteo.py
 │   ├── comun/
 │   │   └── test_procedencia.py
 │   ├── cuentas/
@@ -280,6 +293,7 @@
 │   │   ├── test_actualizar_tree.py
 │   │   └── test_videos_pendientes.py
 │   ├── simulacion/
+│   │   ├── test_dia6_e2e.py
 │   │   └── test_simulacion.py
 │   ├── suelos/
 │   │   ├── test_prellenado.py

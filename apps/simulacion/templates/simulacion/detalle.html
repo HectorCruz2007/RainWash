@@ -5,7 +5,11 @@
 {% block contenido %}
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h1 class="mb-0">Simulación de {{ simulacion.parcela }}</h1>
-  <a class="btn btn-outline-secondary" href="{% url 'simulacion:lista' %}">Volver</a>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-primary" href="{% url 'simulacion:mapa' simulacion.pk %}">Ver mapa</a>
+    <a class="btn btn-outline-primary" href="{% url 'simulacion:visor3d' simulacion.pk %}">Ver 3D</a>
+    <a class="btn btn-outline-secondary" href="{% url 'simulacion:lista' %}">Volver</a>
+  </div>
 </div>
 
 <p><span class="badge text-bg-warning">Estimado</span> Resultado calculado con SCS-CN.</p>
@@ -17,6 +21,15 @@
   <dt class="col-sm-4">Suelo</dt><dd class="col-sm-8">{{ simulacion.suelo }}</dd>
   {% if simulacion.evento %}
   <dt class="col-sm-4">Evento de lluvia</dt><dd class="col-sm-8">{{ simulacion.evento }}</dd>
+  {% endif %}
+  {% if simulacion.escenario %}
+  <dt class="col-sm-4">Escenario</dt>
+  <dd class="col-sm-8">
+    {{ simulacion.escenario|capfirst }}
+    {% if simulacion.factor_escenario %}
+    ({{ simulacion.factor_escenario|floatformat:2 }}×)
+    {% endif %}
+  </dd>
   {% endif %}
   <dt class="col-sm-4">Intensidad</dt>
   <dd class="col-sm-8">{{ simulacion.intensidad_mm_h|floatformat:2 }} mm/h</dd>
@@ -40,6 +53,31 @@
   <dd class="col-sm-8">{{ simulacion.volumen_m3|floatformat:2 }} m³</dd>
   <dt class="col-sm-4">Fuente</dt><dd class="col-sm-8">{{ simulacion.fuente|default:"—" }}</dd>
 </dl>
+
+<h2 class="h4 mt-4">Ruteo y caudal pico (RF-06.1, 06.8)</h2>
+{% if simulacion.resultado_acumulacion %}
+<dl class="row">
+  <dt class="col-sm-4">Acumulación máxima</dt>
+  <dd class="col-sm-8">{{ simulacion.acumulacion_maxima_m3|floatformat:2 }} m³</dd>
+  <dt class="col-sm-4">Área aportante</dt>
+  <dd class="col-sm-8">
+    {{ simulacion.area_aportacion_m2|floatformat:0 }} m²
+    ({{ simulacion.celdas_aportantes_max }} celdas)
+  </dd>
+  <dt class="col-sm-4">Longitud del flujo</dt>
+  <dd class="col-sm-8">{{ simulacion.longitud_flujo_m|floatformat:1 }} m</dd>
+  <dt class="col-sm-4">Pendiente del flujo</dt>
+  <dd class="col-sm-8">{{ simulacion.pendiente_flujo_m_m|floatformat:4 }} m/m</dd>
+  <dt class="col-sm-4">Tiempo de concentración</dt>
+  <dd class="col-sm-8">{{ simulacion.tiempo_concentracion_min|floatformat:1 }} min</dd>
+  <dt class="col-sm-4">Coeficiente de escurrimiento</dt>
+  <dd class="col-sm-8">{{ simulacion.coeficiente_escurrimiento|floatformat:3 }}</dd>
+  <dt class="col-sm-4">Caudal pico</dt>
+  <dd class="col-sm-8">{{ simulacion.caudal_pico_m3_s|floatformat:3 }} m³/s</dd>
+</dl>
+{% else %}
+<p class="text-body-secondary">Esta simulación no tiene ruteo calculado.</p>
+{% endif %}
 
 <h2 class="h4 mt-4">Historial (RF-11.5)</h2>
 <table class="table table-sm table-striped">
