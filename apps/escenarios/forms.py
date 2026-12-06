@@ -23,7 +23,7 @@ class PeriodoForm(BootstrapMixin, forms.ModelForm):
 
     def __init__(self, *args, usuario, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["parcela"].queryset = Parcela.objects.editables_para(usuario)
+        self.fields["parcela"].queryset = Parcela.objects.analizables_para(usuario)
 
 
 class EscenarioForm(BootstrapMixin, forms.ModelForm):
@@ -39,7 +39,7 @@ class EscenarioForm(BootstrapMixin, forms.ModelForm):
 
     def __init__(self, *args, usuario, **kwargs):
         super().__init__(*args, **kwargs)
-        parcelas = Parcela.objects.editables_para(usuario)
+        parcelas = Parcela.objects.analizables_para(usuario)
         self.fields["parcela"].queryset = parcelas
         self.fields["periodo"].queryset = PeriodoAgricola.objects.filter(parcela__in=parcelas)
         self.fields["simulaciones"].queryset = Simulacion.objects.filter(
@@ -112,7 +112,7 @@ class GenerarEscenarioForm(BootstrapMixin, forms.Form):
 
     def __init__(self, *args, usuario, **kwargs):
         super().__init__(*args, **kwargs)
-        parcelas = Parcela.objects.editables_para(usuario)
+        parcelas = Parcela.objects.analizables_para(usuario)
         self.fields["modo"].widget.attrs["class"] = "form-check-input"
         self.fields["parcela"].queryset = parcelas
         self.fields["periodo"].queryset = PeriodoAgricola.objects.filter(parcela__in=parcelas)

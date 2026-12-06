@@ -9,7 +9,7 @@ from django.views import View
 from django.views.generic import DetailView, FormView, ListView
 
 from apps.comun.plotly import URL_PLOTLY_JS
-from apps.cuentas.permisos import PuedeRegistrarMixin, exigir_edicion
+from apps.cuentas.permisos import PuedeAnalizarMixin, exigir_analisis
 from apps.parcelas.activa import CLAVE_SESION
 
 from . import analisis, exportar, mapas, servicios, visor3d
@@ -43,7 +43,7 @@ class ModeloElevacionDetailView(ModelosVisiblesMixin, DetailView):
         # Tamaño de celda en metros, aunque el DEM esté en grados (EPSG:4326)
         contexto["paso_m"] = self.object.grid.paso_en_metros()
         contexto["analisis"] = self.object.analisis.first()
-        contexto["puede_editar"] = self.request.user.puede_editar(
+        contexto["puede_editar"] = self.request.user.puede_analizar_de(
             self.object.parcela.propietario_id
         )
         contexto["form_analisis"] = AnalizarForm(
@@ -175,7 +175,7 @@ class AnalizarView(LoginRequiredMixin, View):
 
     def post(self, request, pk):
         modelo = get_object_or_404(ModeloElevacion.objects.visibles_para(request.user), pk=pk)
-        exigir_edicion(request.user, modelo.parcela.propietario_id)
+        exigir_analisis(request.user, modelo.parcela.propietario_id)
         form = AnalizarForm(request.POST)
         if form.is_valid():
             resultado = analisis.analizar(modelo, form.cleaned_data["umbral_celdas"])
@@ -190,7 +190,7 @@ class AnalizarView(LoginRequiredMixin, View):
         return redirect("terreno:detalle", pk=modelo.pk)
 
 
-class _FormularioDeParcelaMixin(LoginRequiredMixin, PuedeRegistrarMixin):
+class _FormularioDeParcelaMixin(LoginRequiredMixin, PuedeAnalizarMixin):
     """Lo común de las dos pantallas que crean un modelo de elevación."""
 
     def get_form_kwargs(self):

@@ -262,6 +262,7 @@
 │   ├── cuentas/
 │   │   ├── test_cuentas.py
 │   │   ├── test_permisos.py
+│   │   ├── test_rol_analista.py
 │   │   └── test_usuarios.py
 │   ├── escenarios/
 │   │   ├── datos.py

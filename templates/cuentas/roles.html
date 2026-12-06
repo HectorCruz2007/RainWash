@@ -16,6 +16,7 @@
         <th class="text-center">Ve los datos de todos</th>
         <th class="text-center">Registra datos</th>
         <th class="text-center">Edita datos de otros</th>
+        <th class="text-center">Procesa terreno y simula</th>
         <th class="text-center">Administra usuarios</th>
       </tr>
     </thead>
@@ -27,6 +28,7 @@
         <td class="text-center">{{ rol.ve_todo|yesno:"Sí,Solo los suyos" }}</td>
         <td class="text-center">{{ rol.registra|yesno:"Sí,No" }}</td>
         <td class="text-center">{{ rol.edita_todo|yesno:"Sí,No" }}</td>
+        <td class="text-center">{% if rol.analiza_todo %}Sí, de todos{% elif rol.analiza %}Solo lo suyo{% else %}No{% endif %}</td>
         <td class="text-center">{{ rol.administra|yesno:"Sí,No" }}</td>
       </tr>
       {% endfor %}

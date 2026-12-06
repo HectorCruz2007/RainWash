@@ -18,6 +18,13 @@ class PuedeRegistrarMixin(UserPassesTestMixin):
         return self.request.user.puede_registrar
 
 
+class PuedeAnalizarMixin(UserPassesTestMixin):
+    """Para vistas que procesan el terreno o simulan: también el analista hidrológico."""
+
+    def test_func(self):
+        return self.request.user.puede_analizar
+
+
 class SoloAdministradorMixin(UserPassesTestMixin):
     """Para vistas de administración de usuarios."""
 
@@ -29,3 +36,9 @@ def exigir_edicion(usuario, propietario_id):
     """Lanza 403 si el usuario no puede modificar un dato de ese propietario."""
     if not usuario.puede_editar(propietario_id):
         raise PermissionDenied("Tu rol no permite modificar este dato.")
+
+
+def exigir_analisis(usuario, propietario_id):
+    """Lanza 403 si el usuario no puede procesar ni simular sobre datos de ese propietario."""
+    if not usuario.puede_analizar_de(propietario_id):
+        raise PermissionDenied("Tu rol no permite procesar este dato.")

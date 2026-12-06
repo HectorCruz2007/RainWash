@@ -36,6 +36,6 @@
 <script src="{{ url_plotly }}"></script>
 {{ grafica|safe }}
 {% else %}
-<p>No hay periodos agrícolas registrados. {% if user.puede_registrar %}<a href="{% url 'escenarios:periodo_nuevo' %}">Registra uno</a>.{% endif %}</p>
+<p>No hay periodos agrícolas registrados. {% if user.puede_analizar %}<a href="{% url 'escenarios:periodo_nuevo' %}">Registra uno</a>.{% endif %}</p>
 {% endif %}
 {% endblock %}

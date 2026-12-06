@@ -30,7 +30,7 @@ class SimulacionForm(forms.Form):
 
     def __init__(self, *args, usuario, **kwargs):
         super().__init__(*args, **kwargs)
-        parcelas = Parcela.objects.editables_para(usuario)
+        parcelas = Parcela.objects.analizables_para(usuario)
         self.fields["parcela"].queryset = parcelas
         self.fields["modelo_elevacion"].queryset = ModeloElevacion.objects.filter(
             parcela__in=parcelas
@@ -74,7 +74,7 @@ class EscenariosEventoForm(forms.Form):
 
     def __init__(self, *args, usuario, **kwargs):
         super().__init__(*args, **kwargs)
-        parcelas = Parcela.objects.editables_para(usuario)
+        parcelas = Parcela.objects.analizables_para(usuario)
         self.fields["parcela"].queryset = parcelas
         self.fields["evento"].queryset = EventoLluvia.objects.filter(
             estacion__parcela__in=parcelas

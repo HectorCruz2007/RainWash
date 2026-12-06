@@ -19,12 +19,16 @@ class Rol(models.TextChoices):
 ROLES_QUE_VEN_TODO = {Rol.ADMINISTRADOR, Rol.TECNICO, Rol.ANALISTA, Rol.CONSULTA}
 ROLES_QUE_EDITAN_TODO = {Rol.ADMINISTRADOR, Rol.TECNICO}
 ROLES_QUE_REGISTRAN = ROLES_QUE_EDITAN_TODO | {Rol.PRODUCTOR}
+# Procesan el terreno, ejecutan simulaciones y escenarios y generan mapas de cualquier
+# parcela, sin modificar los datos de campo (parcelas, suelos, lluvia).
+ROLES_QUE_ANALIZAN_TODO = ROLES_QUE_EDITAN_TODO | {Rol.ANALISTA}
 
 # Lo mismo en palabras, para la página de roles y permisos.
 DESCRIPCION_DE_ROLES = {
     Rol.ADMINISTRADOR: "Ve y edita todo, y administra usuarios, roles y contraseñas.",
     Rol.TECNICO: "Ve todo; registra y edita parcelas, suelos y lluvia de cualquier usuario.",
-    Rol.ANALISTA: "Ve todo en modo de consulta; procesa el terreno y ejecuta simulaciones.",
+    Rol.ANALISTA: "Ve todo; procesa el terreno, ejecuta simulaciones y escenarios y genera "
+    "mapas de cualquier parcela, sin modificar parcelas, suelos ni lluvia.",
     Rol.PRODUCTOR: "Ve, registra y edita solo sus propias parcelas, suelos y lluvia.",
     Rol.CONSULTA: "Ve mapas, datos y resultados de todos, sin modificar nada.",
 }
@@ -65,6 +69,20 @@ class Usuario(AbstractUser):
     def puede_registrar(self):
         """Puede crear parcelas, suelos, estaciones y eventos de lluvia."""
         return self.is_superuser or self.rol in ROLES_QUE_REGISTRAN
+
+    @property
+    def analiza_todo(self):
+        """Procesa el terreno y simula sobre las parcelas de cualquier usuario."""
+        return self.is_superuser or self.rol in ROLES_QUE_ANALIZAN_TODO
+
+    @property
+    def puede_analizar(self):
+        """Puede crear DEM, análisis, simulaciones, escenarios y periodos agrícolas."""
+        return self.analiza_todo or self.puede_registrar
+
+    def puede_analizar_de(self, propietario_id):
+        """Puede procesar y simular sobre una parcela cuyo dueño es ese usuario."""
+        return self.analiza_todo or (self.puede_registrar and propietario_id == self.pk)
 
     def puede_editar(self, propietario_id):
         """Puede modificar un dato cuyo dueño es el usuario con ese id."""
