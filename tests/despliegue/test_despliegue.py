@@ -55,3 +55,11 @@ def test_nginx_y_gunicorn_usan_las_mismas_rutas_y_puerto():
 def test_el_servidor_instala_gunicorn_y_postgresql():
     requisitos = (RAIZ / "requirements-servidor.txt").read_text(encoding="utf-8")
     assert "-r requirements-postgres.txt" in requisitos and "gunicorn==" in requisitos
+
+
+def test_los_scripts_del_servidor_son_bash_valido():
+    for nombre in ("actualizar.sh", "verificar.sh"):
+        resultado = subprocess.run(
+            ["bash", "-n", str(DESPLIEGUE / nombre)], capture_output=True, text=True
+        )
+        assert resultado.returncode == 0, resultado.stderr

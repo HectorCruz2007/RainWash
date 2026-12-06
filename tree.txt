@@ -198,7 +198,8 @@
 │   ├── nginx-rainwash.conf
 │   ├── rainwash-respaldo.service
 │   ├── rainwash-respaldo.timer
-│   └── rainwash.service
+│   ├── rainwash.service
+│   └── verificar.sh
 ├── motor/
 │   ├── fuentes/
 │   │   ├── __init__.py
