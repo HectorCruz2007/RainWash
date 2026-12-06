@@ -1,0 +1,48 @@
+﻿{% extends "base_mapa.html" %}
+{% load static %}
+
+{% block titulo %}Mapa de escurrimiento{% endblock %}
+
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="mb-0">Mapa de escurrimiento</h1>
+    <p class="text-body-secondary mb-0">{{ object.parcela }} — {{ object.creado }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-primary" href="{% url 'simulacion:visor3d' object.pk %}">Ver 3D</a>
+    <a class="btn btn-outline-secondary" href="{% url 'simulacion:detalle' object.pk %}">Volver</a>
+  </div>
+</div>
+
+<p><span class="badge text-bg-warning">Estimado</span> Resultado calculado con SCS-CN. La capa muestra la simulación, no una medición.</p>
+
+{% if datos_mapa %}
+<div class="row g-3 mb-3 align-items-end">
+  <div class="col-md-5">
+    <label class="form-label" for="variable-mapa">Variable</label>
+    <select class="form-select" id="variable-mapa">
+      {% for v in datos_mapa.variables %}
+      <option value="{{ v.clave }}">{{ v.nombre }}</option>
+      {% endfor %}
+    </select>
+    <div class="form-text" id="descripcion-variable"></div>
+  </div>
+  <div class="col-md-4">
+    <label class="form-label" for="opacidad-mapa">Opacidad de la capa</label>
+    <input class="form-range" id="opacidad-mapa" type="range" min="0.2" max="1" step="0.05" value="0.75">
+  </div>
+</div>
+
+<div id="mapa-flujo" class="border rounded" style="height: 560px;"></div>
+{{ datos_mapa|json_script:"datos-flujo" }}
+{% else %}
+<div class="alert alert-warning">
+  Esta simulación no tiene datos de mapa disponibles (falta sistema de coordenadas o rejilla de resultado).
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts_mapa %}
+<script src="{% static 'js/terreno.js' %}"></script>
+{% endblock %}
