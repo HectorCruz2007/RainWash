@@ -18,6 +18,7 @@ db.sqlite3
 
 # Descargas de las fuentes externas (se regeneran solas)
 datos_cache/
+staticfiles/
 
 # Respaldos de la base de datos (tienen datos de usuarios)
 respaldos/

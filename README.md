@@ -124,6 +124,17 @@ cuántos respaldos se conservan se cambian con `RESPALDOS_DIR` y
 `RESPALDOS_A_CONSERVAR` en el `.env`. Los respaldos tienen datos de usuarios: no se
 suben a git.
 
+## Despliegue en AWS
+
+La plataforma se publica en una instancia EC2 con Ubuntu 24.04, con todo en el mismo
+servidor: Nginx sirve los estáticos y pasa las páginas a Gunicorn (Django), y los datos
+viven en PostgreSQL. Los archivos de configuración están en `despliegue/`.
+
+En el servidor el `.env` lleva `DJANGO_DEBUG=0`, una `DJANGO_SECRET_KEY` propia, la IP o
+dominio en `DJANGO_ALLOWED_HOSTS` y `DJANGO_CSRF_TRUSTED_ORIGINS`, y `DJANGO_HTTPS=1`
+solo cuando ya hay certificado. Para publicar un cambio de `main`:
+`bash /srv/rainwash/despliegue/actualizar.sh`.
+
 ## Antes de abrir un Pull Request
 
 Estos son los mismos pasos que corre el CI. Todos deben pasar en tu computadora:
@@ -276,6 +287,11 @@ cambios de rutas.
   simulación tiene su red de rutas activas (por donde corren al menos N m³ de agua),
   comparada con la de menor lluvia, y un mapa con una capa por lluvia. El umbral se
   puede cambiar; por omisión es el 2 % del mayor volumen escurrido.
+
+**Despliegue (A):** configuración para publicar en AWS EC2: Gunicorn, Nginx,
+PostgreSQL, respaldo diario con systemd, `actualizar.sh`, ajustes de producción en
+`settings.py` (`STATIC_ROOT`, `DJANGO_CSRF_TRUSTED_ORIGINS`, `DJANGO_HTTPS`),
+y `requirements-servidor.txt`.
 
 **Corrección al rol de analista (A):** el analista hidrológico ya procesa el terreno,
 ejecuta simulaciones y escenarios y registra periodos agrícolas de cualquier parcela
@@ -449,6 +465,7 @@ La estructura completa está en `tree.txt`. Cada carpeta tiene un responsable:
 | `motor/fuentes/` | A, B y C | Conectores a fuentes externas; `base.py` (A) es el cliente común; `soilgrids.py`, `worldcover.py` y `raster.py` (A) |
 | `templates/` | A | Plantilla base, `base_mapa.html` y componentes reutilizables |
 | `static/js/` | A y B | `mapa_base.js` (mapa común), `parcelas.js` y `escenarios.js` (A); `terreno.js` (B) |
+| `despliegue/` | A | Servicio de Gunicorn, sitio de Nginx, respaldo diario y `actualizar.sh` para EC2 |
 | `scripts/` | A | Utilidades para `tree.txt`, los videos y el respaldo programado |
 | `tests/` | Todos | Una carpeta por módulo; cada quien escribe las suyas |
 

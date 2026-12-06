@@ -1,0 +1,3 @@
+-r requirements-postgres.txt
+# Solo para el servidor (EC2): Gunicorn atiende Django detrás de Nginx.
+gunicorn==27.0.1
