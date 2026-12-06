@@ -5,12 +5,24 @@
 │   └── pull_request_template.md
 ├── apps/
 │   ├── comun/
+│   │   ├── management/
+│   │   │   ├── commands/
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── respaldar.py
+│   │   │   │   └── restaurar.py
+│   │   │   └── __init__.py
+│   │   ├── templates/
+│   │   │   └── comun/
+│   │   │       └── respaldos.html
 │   │   ├── __init__.py
 │   │   ├── apps.py
 │   │   ├── forms.py
 │   │   ├── models.py
 │   │   ├── plotly.py
-│   │   └── tablas.py
+│   │   ├── respaldos.py
+│   │   ├── tablas.py
+│   │   ├── urls.py
+│   │   └── views.py
 │   ├── cuentas/
 │   │   ├── migrations/
 │   │   │   ├── 0001_initial.py
@@ -92,6 +104,7 @@
 │   │   ├── forms.py
 │   │   ├── pdf.py
 │   │   ├── precipitacion.py
+│   │   ├── susceptibilidad.py
 │   │   ├── terreno.py
 │   │   ├── urls.py
 │   │   ├── views.py
@@ -148,6 +161,7 @@
 │   │   ├── migrations/
 │   │   │   ├── 0001_initial.py
 │   │   │   ├── 0002_analisis_topografico.py
+│   │   │   ├── 0003_crs_mas_largo.py
 │   │   │   └── __init__.py
 │   │   ├── templates/
 │   │   │   └── terreno/
@@ -206,6 +220,7 @@
 ├── scripts/
 │   ├── __init__.py
 │   ├── actualizar_tree.py
+│   ├── programar_respaldo.ps1
 │   └── videos_pendientes.py
 ├── static/
 │   └── js/
@@ -242,7 +257,8 @@
 │   │   ├── test_balance.py
 │   │   └── test_ruteo.py
 │   ├── comun/
-│   │   └── test_procedencia.py
+│   │   ├── test_procedencia.py
+│   │   └── test_respaldos.py
 │   ├── cuentas/
 │   │   ├── test_cuentas.py
 │   │   ├── test_permisos.py
@@ -288,6 +304,7 @@
 │   ├── reportes/
 │   │   ├── test_reportes.py
 │   │   ├── test_reportes_flujo_graficas.py
+│   │   ├── test_reportes_susceptibilidad.py
 │   │   └── test_reportes_terreno_volumen.py
 │   ├── scripts/
 │   │   ├── test_actualizar_tree.py
@@ -318,5 +335,6 @@
 ├── manage.py
 ├── pyproject.toml
 ├── README.md
+├── requirements-postgres.txt
 ├── requirements.txt
 └── tree.txt

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block titulo %}Respaldos{% endblock %}
+
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+  <h1 class="mb-0">Respaldos</h1>
+  <form method="post">{% csrf_token %}<button class="btn btn-success" type="submit">Respaldar ahora</button></form>
+</div>
+<p class="text-body-secondary col-lg-9">
+  Cada respaldo guarda todos los datos de la plataforma en un archivo comprimido en
+  <code>{{ carpeta }}</code>. Para respaldar cada día sin entrar aquí, programa
+  <code>python manage.py respaldar</code> (ver README). Para volver a un respaldo:
+  <code>python manage.py restaurar &lt;archivo&gt; --si</code>.
+</p>
+{% if respaldos %}
+<div class="table-responsive">
+  <table class="table align-middle">
+    <thead><tr><th>Archivo</th><th>Fecha</th><th class="text-end">Tamaño</th><th></th></tr></thead>
+    <tbody>
+      {% for respaldo in respaldos %}
+      <tr>
+        <td><code>{{ respaldo.nombre }}</code></td>
+        <td>{{ respaldo.fecha|date:"Y-m-d H:i:s" }}</td>
+        <td class="text-end">{{ respaldo.bytes|filesizeformat }}</td>
+        <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{% url 'descargar_respaldo' respaldo.nombre %}">Descargar</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p>Todavía no hay respaldos.</p>
+{% endif %}
+{% endblock %}

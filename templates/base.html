@@ -67,6 +67,7 @@
           <ul class="dropdown-menu dropdown-menu-end">
             <li><a class="dropdown-item" href="{% url 'mi_contrasena' %}">Cambiar mi contraseña</a></li>
             <li><a class="dropdown-item" href="{% url 'roles' %}">Roles y permisos</a></li>
+            {% if user.es_administrador %}<li><a class="dropdown-item" href="{% url 'respaldos' %}">Respaldos</a></li>{% endif %}
             <li><hr class="dropdown-divider"></li>
             <li>
               {# Django solo cierra la sesión con POST, por eso es un formulario y no un enlace. #}

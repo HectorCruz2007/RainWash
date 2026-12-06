@@ -78,6 +78,16 @@ def _barra_de_escala(metros_por_pixel, ancho_maximo_px=180):
 def lamina(modelo, analisis=None, variable="elevacion", *, rutas=True):
     """Imagen RGB de la lámina del mapa (PIL.Image)."""
     colores, limites, leyenda = mapas.rgba(variable, modelo, analisis, lado_maximo_px=ANCHO_MAPA)
+    geojson = analisis.rutas if rutas and analisis is not None else None
+    return componer(modelo, colores, limites, leyenda, geojson=geojson, analisis=analisis)
+
+
+def componer(modelo, colores, limites, leyenda, *, geojson=None, analisis=None,
+             etiqueta_puntos="Puntos de concentración"):
+    """Lámina con cualquier capa ya coloreada (RGBA en longitud y latitud).
+
+    `geojson` puede traer líneas (rutas) y puntos; la leyenda solo muestra lo que hay.
+    """
     capa = Image.fromarray(colores)
     alto_mapa = max(int(round(ANCHO_MAPA * capa.height / capa.width)), 200)
     capa = capa.resize((ANCHO_MAPA, alto_mapa), Image.Resampling.NEAREST)
@@ -88,8 +98,8 @@ def lamina(modelo, analisis=None, variable="elevacion", *, rutas=True):
     a_px = _a_pixeles(limites, ANCHO_MAPA, alto_mapa)
     for anillo in _anillos(modelo.parcela.geometria):
         dibujo.line([a_px(*p) for p in anillo], fill=VERDE_PARCELA, width=3)
-    if rutas and analisis is not None and analisis.rutas:
-        _dibujar_rutas(dibujo, analisis.rutas, a_px)
+    if geojson:
+        _dibujar_rutas(dibujo, geojson, a_px)
 
     ancho_total = MARGEN * 3 + ANCHO_MAPA + ANCHO_PANEL
     alto_total = MARGEN * 2 + max(alto_mapa, 520) + 60
@@ -101,7 +111,8 @@ def lamina(modelo, analisis=None, variable="elevacion", *, rutas=True):
     texto.rectangle(
         [MARGEN - 1, MARGEN + 49, MARGEN + ANCHO_MAPA, MARGEN + 50 + alto_mapa], outline="#888"
     )
-    _panel(texto, hoja, modelo, analisis, leyenda, limites, alto_mapa, rutas)
+    tipos = {f["geometry"]["type"] for f in (geojson or {}).get("features", [])}
+    _panel(texto, modelo, analisis, leyenda, limites, tipos, etiqueta_puntos)
     return hoja
 
 
@@ -120,7 +131,7 @@ def _dibujar_rutas(dibujo, geojson, a_px):
             dibujo.ellipse([x - 7, y - 7, x + 7, y + 7], fill=ROJO_PUNTO, outline="white", width=2)
 
 
-def _panel(texto, hoja, modelo, analisis, leyenda, limites, alto_mapa, rutas):
+def _panel(texto, modelo, analisis, leyenda, limites, tipos, etiqueta_puntos):
     x = MARGEN * 2 + ANCHO_MAPA
     y = MARGEN + 50
     unidad = f" ({leyenda.unidad})" if leyenda.unidad else ""
@@ -137,13 +148,14 @@ def _panel(texto, hoja, modelo, analisis, leyenda, limites, alto_mapa, rutas):
     y += 10
     texto.line([x, y + 8, x + 26, y + 8], fill=VERDE_PARCELA, width=3)
     texto.text((x + 32, y), "Contorno de la parcela", font=_fuente(12), fill="black")
-    if rutas and analisis is not None and analisis.rutas:
+    if "LineString" in tipos:
         y += 22
         texto.line([x, y + 8, x + 26, y + 8], fill=AZUL_RUTA, width=4)
         texto.text((x + 32, y), "Rutas de escurrimiento", font=_fuente(12), fill="black")
+    if "Point" in tipos:
         y += 22
         texto.ellipse([x + 7, y + 2, x + 19, y + 14], fill=ROJO_PUNTO)
-        texto.text((x + 32, y), "Puntos de concentración", font=_fuente(12), fill="black")
+        texto.text((x + 32, y), etiqueta_puntos, font=_fuente(12), fill="black")
 
     # Norte y barra de escala
     y += 44

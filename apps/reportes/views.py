@@ -7,7 +7,7 @@ from django.views.generic import TemplateView
 from apps.comun.plotly import URL_PLOTLY_JS
 from apps.simulacion.models import Simulacion
 
-from . import excel, flujo, pdf, terreno, volumen
+from . import excel, flujo, pdf, susceptibilidad, terreno, volumen
 from .forms import (
     FiltroFlujoForm,
     FiltroPrecipitacionForm,
@@ -123,6 +123,17 @@ class ReporteFlujoView(VistaDeReporte):
     def construir(self, datos):
         modelo = datos["modelo"]
         return flujo.reporte_flujo(modelo, modelo.analisis.first(), generado_por=self.usuario)
+
+
+class ReporteSusceptibilidadView(ReporteTopografiaView):
+    """RF-10.6, RF-08.10."""
+
+    titulo = "Reporte de zonas susceptibles a inundación y erosión"
+
+    def construir(self, datos):
+        return susceptibilidad.reporte_susceptibilidad(
+            datos["modelo"], self.request.user, generado_por=self.usuario
+        )
 
 
 class ReporteVolumenView(VistaDeReporte):

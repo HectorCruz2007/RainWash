@@ -76,12 +76,31 @@ TEMPLATES = [
 ]
 
 # --- Base de datos ---
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+# SQLite por omisión (desarrollo y pruebas). Para PostgreSQL basta con definir
+# DB_MOTOR=postgresql y los datos de conexión en el .env (ver .env.example) e
+# instalar requirements-postgres.txt.
+DB_MOTOR = os.environ.get("DB_MOTOR", "sqlite").lower()
+if DB_MOTOR == "sqlite":
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
     }
-}
+elif DB_MOTOR == "postgresql":
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": os.environ.get("DB_NOMBRE", "rainwash"),
+            "USER": os.environ.get("DB_USUARIO", "rainwash"),
+            "PASSWORD": os.environ.get("DB_CONTRASENA", ""),
+            "HOST": os.environ.get("DB_HOST", "localhost"),
+            "PORT": os.environ.get("DB_PUERTO", "5432"),
+            "CONN_MAX_AGE": 60,
+        }
+    }
+else:
+    raise ImproperlyConfigured("DB_MOTOR debe ser 'sqlite' o 'postgresql'.")
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # --- Usuarios y sesión (RF-11.1) ---
@@ -113,6 +132,11 @@ STATICFILES_DIRS = [BASE_DIR / "static"]
 # Carpeta donde motor.fuentes guarda las descargas, para no repetirlas y para que la demo
 # funcione sin internet. Está en .gitignore.
 DATOS_CACHE_DIR = BASE_DIR / "datos_cache"
+
+# --- Respaldos (RF-11.7) ---
+# Carpeta donde `python manage.py respaldar` guarda los respaldos, y cuántos conserva.
+RESPALDOS_DIR = Path(os.environ.get("RESPALDOS_DIR") or BASE_DIR / "respaldos")
+RESPALDOS_A_CONSERVAR = int(os.environ.get("RESPALDOS_A_CONSERVAR", "14"))
 
 # Django llama "error" a lo que Bootstrap llama "danger".
 MESSAGE_TAGS = {niveles_mensaje.ERROR: "danger"}

@@ -10,5 +10,6 @@ urlpatterns = [
     path("topografia/", views.ReporteTopografiaView.as_view(), name="topografia"),
     path("pendientes/", views.ReportePendientesView.as_view(), name="pendientes"),
     path("flujo/", views.ReporteFlujoView.as_view(), name="flujo"),
+    path("susceptibilidad/", views.ReporteSusceptibilidadView.as_view(), name="susceptibilidad"),
     path("volumen/", views.ReporteVolumenView.as_view(), name="volumen"),
 ]
