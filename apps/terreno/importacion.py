@@ -21,6 +21,7 @@ from pathlib import Path
 import numpy as np
 import rasterio
 import shapely
+from pyproj import CRS as _CRS
 from pyproj import Transformer
 from rasterio.errors import RasterioError
 from rasterio.io import MemoryFile
@@ -137,6 +138,17 @@ def _leer(dataset, poligono, margen_celdas) -> Grid:
             "usa uno de mayor resolución o una parcela más grande."
         )
     return grid
+
+
+def mascara_de_poligono(grid: Grid, coordenadas) -> np.ndarray:
+    """Celdas del grid cuyo centro cae dentro del polígono (longitud y latitud, WGS 84).
+
+    `coordenadas` es el campo "coordinates" de un Polygon GeoJSON. Sirve para limitar
+    un análisis al interior de la parcela.
+    """
+    poligono = _poligono_en_el_crs(coordenadas, _CRS(grid.crs))
+    x, y = grid.coordenadas()
+    return np.asarray(shapely.intersects_xy(poligono, x, y), dtype=bool)
 
 
 def _poligono_en_el_crs(coordenadas, crs):

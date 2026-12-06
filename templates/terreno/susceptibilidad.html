@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+
+{% block titulo %}Susceptibilidad de {{ object.nombre }}{% endblock %}
+
+{% block estilos %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  #mapa-riesgo { height: 520px; border-radius: .5rem; }
+  .leyenda-riesgo { background: rgba(255,255,255,.92); padding: .5rem .75rem; border-radius: .4rem; line-height: 1.5; color: #212529; }
+  .leyenda-riesgo i { display: inline-block; width: 1rem; height: 1rem; margin-right: .4rem; vertical-align: -2px; border: 1px solid rgba(0,0,0,.25); }
+</style>
+{% endblock %}
+
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+  <h1 class="mb-0">Susceptibilidad a inundación y erosión</h1>
+  <a class="btn btn-outline-secondary" href="{% url 'terreno:detalle' object.pk %}">Volver al DEM</a>
+</div>
+<p class="text-body-secondary">
+  {{ object.nombre }} · parcela {{ object.parcela.nombre }}.
+  {% if object.es_estimado %}<span class="badge text-bg-warning">Estimado</span>{% else %}<span class="badge text-bg-success">Medido</span>{% endif %}
+  Es una estimación a partir del relieve del DEM: no considera el suelo, la cobertura ni la lluvia, y no sustituye una visita al terreno.
+</p>
+
+{# --- Niveles configurables (RF-08.6) --- #}
+<div class="card mb-4">
+  <div class="card-header">Umbrales de los niveles</div>
+  <div class="card-body">
+    <form method="get" class="row g-3">
+      {% if formulario.non_field_errors %}
+      <div class="col-12"><div class="alert alert-danger mb-0">{{ formulario.non_field_errors|join:" " }}</div></div>
+      {% endif %}
+      {% for campo in formulario %}
+      <div class="col-6 col-md-3">
+        <label class="form-label" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+        {{ campo }}
+        {% for error in campo.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+      </div>
+      {% endfor %}
+      <div class="col-12 small text-body-secondary">
+        Por omisión los niveles medio y alto son el 30 % y el 10 % de celdas con índice más alto. Para fijar valores absolutos escribe los cuatro (TWI y SPI, medio y alto).
+        Valores usados ahora: TWI {{ umbrales.twi_medio|floatformat:2 }} / {{ umbrales.twi_alto|floatformat:2 }},
+        SPI {{ umbrales.spi_medio|floatformat:2 }} / {{ umbrales.spi_alto|floatformat:2 }}.
+      </div>
+      <div class="col-12"><button class="btn btn-success" type="submit">Recalcular</button>
+        <a class="btn btn-link" href="{% url 'terreno:susceptibilidad' object.pk %}">Restablecer</a></div>
+    </form>
+  </div>
+</div>
+
+{# --- Mapa de riesgo (RF-08.7) --- #}
+<h2 class="h4">Mapa de riesgo potencial</h2>
+{% if capas %}
+<div class="mb-2">
+  {% for capa in capas %}
+  <div class="form-check form-check-inline">
+    <input class="form-check-input" type="radio" name="capa" id="capa-{{ capa.clave }}" value="{{ capa.clave }}" {% if forloop.first %}checked{% endif %}>
+    <label class="form-check-label" for="capa-{{ capa.clave }}" title="{{ capa.descripcion }}">{{ capa.nombre }}</label>
+  </div>
+  {% endfor %}
+</div>
+<div id="mapa-riesgo" class="mb-2"></div>
+<p class="small text-body-secondary mb-4" id="descripcion-capa"></p>
+{{ capas|json_script:"datos-capas" }}
+{{ limites|json_script:"datos-limites" }}
+{% else %}
+<div class="alert alert-warning">Este DEM no tiene sistema de coordenadas, así que no se puede ubicar en el mapa. Las estadísticas y la vista 3D sí están disponibles.</div>
+{% endif %}
+<script type="application/json" id="datos-salidas">[{% for s in salidas %}{"lat": {{ s.latitud|stringformat:".6f" }}, "lon": {{ s.longitud|stringformat:".6f" }}, "acumulacion": {{ s.acumulacion|stringformat:".0f" }}}{% if not forloop.last %},{% endif %}{% endfor %}]</script>
+
+{# --- Superficie por nivel (RF-08.8) --- #}
+<h2 class="h4">Superficie por nivel de susceptibilidad</h2>
+<div class="table-responsive mb-2">
+  <table class="table table-sm align-middle">
+    <thead>
+      <tr><th>Nivel</th><th colspan="3" class="text-center">Riesgo potencial</th><th class="text-end">Inundación (ha)</th><th class="text-end">Erosión (ha)</th></tr>
+      <tr class="small text-body-secondary"><th></th><th class="text-end">m²</th><th class="text-end">ha</th><th class="text-end">%</th><th></th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for nombre, fila in estadisticas.riesgo.items %}
+      <tr>
+        <td class="text-capitalize">{{ nombre }}</td>
+        <td class="text-end">{{ fila.m2|floatformat:0 }}</td>
+        <td class="text-end">{{ fila.ha|floatformat:2 }}</td>
+        <td class="text-end">{{ fila.pct|floatformat:1 }}</td>
+        {% if nombre == "bajo" %}
+        <td class="text-end">{{ estadisticas.inundacion.bajo.ha|floatformat:2 }}</td>
+        <td class="text-end">{{ estadisticas.erosion.bajo.ha|floatformat:2 }}</td>
+        {% elif nombre == "medio" %}
+        <td class="text-end">{{ estadisticas.inundacion.medio.ha|floatformat:2 }}</td>
+        <td class="text-end">{{ estadisticas.erosion.medio.ha|floatformat:2 }}</td>
+        {% else %}
+        <td class="text-end">{{ estadisticas.inundacion.alto.ha|floatformat:2 }}</td>
+        <td class="text-end">{{ estadisticas.erosion.alto.ha|floatformat:2 }}</td>
+        {% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr class="fw-semibold"><td>Total evaluado</td><td class="text-end">{{ estadisticas.total.m2|floatformat:0 }}</td><td class="text-end">{{ estadisticas.total.ha|floatformat:2 }}</td><td class="text-end">100</td><td></td><td></td></tr>
+    </tfoot>
+  </table>
+</div>
+<ul class="mb-4">
+  <li>Zonas bajas (donde puede acumularse el agua): {{ estadisticas.zonas_bajas.ha|floatformat:2 }} ha ({{ estadisticas.zonas_bajas.pct|floatformat:1 }} %).</li>
+  <li>Pendientes pronunciadas (desde {{ evaluacion.pendiente_pronunciada_pct|floatformat:0 }} %): {{ estadisticas.pendientes.ha|floatformat:2 }} ha ({{ estadisticas.pendientes.pct|floatformat:1 }} %).</li>
+</ul>
+
+{# --- Puntos de desborde (RF-08.5) y parcelas afectadas (RF-08.9) --- #}
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <h2 class="h4">Puntos de desborde</h2>
+    {% if salidas %}
+    <p class="small text-body-secondary">Celdas por donde el agua sale de la parcela, de más a menos caudal (aparecen como círculos rojos en el mapa).</p>
+    <table class="table table-sm">
+      <thead><tr><th>#</th><th>Latitud</th><th>Longitud</th><th class="text-end">Celdas que drenan</th></tr></thead>
+      <tbody>
+        {% for s in salidas %}
+        <tr><td>{{ forloop.counter }}</td><td>{{ s.latitud|floatformat:5 }}</td><td>{{ s.longitud|floatformat:5 }}</td><td class="text-end">{{ s.acumulacion|floatformat:0 }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="text-body-secondary">No hay salidas con caudal relevante: el agua se queda dentro de la parcela.</p>
+    {% endif %}
+  </div>
+  <div class="col-lg-6">
+    <h2 class="h4">Parcelas que podrían recibir el agua</h2>
+    {% if afectadas %}
+    <p class="small text-body-secondary">Parcelas a menos de {{ distancia_vecinas_m|floatformat:0 }} m cuesta abajo de un punto de desborde.</p>
+    <table class="table table-sm">
+      <thead><tr><th>Parcela</th><th class="text-end">Celdas que le drenan</th><th class="text-end">Distancia (m)</th></tr></thead>
+      <tbody>
+        {% for a in afectadas %}
+        <tr><td>{{ a.parcela.nombre }}</td><td class="text-end">{{ a.acumulacion|floatformat:0 }}</td><td class="text-end">{{ a.distancia_m|floatformat:0 }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="text-body-secondary">Ninguna de las parcelas que puedes ver está cuesta abajo de esta. Solo se consideran las parcelas registradas con polígono.</p>
+    {% endif %}
+  </div>
+</div>
+
+{# --- Capa de riesgo en 3D --- #}
+<h2 class="h4">Terreno en 3D coloreado por nivel</h2>
+<form method="get" class="row g-2 align-items-end mb-2">
+  {% for nombre, valor in request.GET.items %}{% if nombre != "capa3d" %}<input type="hidden" name="{{ nombre }}" value="{{ valor }}">{% endif %}{% endfor %}
+  <div class="col-auto">
+    <label class="form-label" for="capa3d">Capa</label>
+    <select class="form-select" id="capa3d" name="capa3d">
+      {% for c in capas_3d %}<option value="{{ c.clave }}" {% if c.clave == capa_3d %}selected{% endif %}>{{ c.nombre }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-auto"><button class="btn btn-outline-success" type="submit">Ver</button></div>
+</form>
+<script src="{{ url_plotly }}"></script>
+{{ grafica|safe }}
+{% endblock %}
+
+{% block scripts %}
+{% if capas %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function () {
+  const capas = JSON.parse(document.getElementById("datos-capas").textContent);
+  const limites = JSON.parse(document.getElementById("datos-limites").textContent);
+  const salidas = JSON.parse(document.getElementById("datos-salidas").textContent);
+  const mapa = L.map("mapa-riesgo");
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19, attribution: "© OpenStreetMap"
+  }).addTo(mapa);
+  mapa.fitBounds(limites);
+  salidas.forEach(function (s) {
+    L.circleMarker([s.lat, s.lon], {radius: 6, color: "#7f0000", fillColor: "#dc3545", fillOpacity: .9})
+      .bindTooltip("Desborde: " + s.acumulacion + " celdas").addTo(mapa);
+  });
+
+  const control = L.control({position: "bottomright"});
+  const caja = L.DomUtil.create("div", "leyenda-riesgo");
+  control.onAdd = function () { return caja; };
+  control.addTo(mapa);
+
+  let actual = null;
+  function mostrar(clave) {
+    const capa = capas.find(function (c) { return c.clave === clave; });
+    if (actual) { mapa.removeLayer(actual); }
+    actual = L.imageOverlay(capa.imagen, capa.limites, {opacity: .75}).addTo(mapa);
+    caja.innerHTML = "<strong></strong><br>";
+    caja.querySelector("strong").textContent = capa.leyenda.titulo;
+    capa.leyenda.colores.forEach(function (par) {
+      const fila = document.createElement("div");
+      const muestra = document.createElement("i");
+      muestra.style.background = par[0];
+      fila.appendChild(muestra);
+      fila.appendChild(document.createTextNode(par[1]));
+      caja.appendChild(fila);
+    });
+    document.getElementById("descripcion-capa").textContent = capa.descripcion;
+  }
+  document.querySelectorAll("input[name=capa]").forEach(function (radio) {
+    radio.addEventListener("change", function () { mostrar(radio.value); });
+  });
+  mostrar(capas[0].clave);
+})();
+</script>
+{% endif %}
+{% endblock %}
