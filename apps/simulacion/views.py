@@ -7,7 +7,7 @@ from django.views import View
 from django.views.generic import DetailView, ListView
 
 from apps.comun.plotly import URL_PLOTLY_JS
-from apps.cuentas.permisos import PuedeRegistrarMixin
+from apps.cuentas.permisos import PuedeAnalizarMixin
 from apps.lluvia.models import EventoLluvia
 from apps.parcelas.models import Parcela
 from apps.terreno.mapas import limites as limites_geo
@@ -48,7 +48,7 @@ class SimulacionDetailView(SimulacionesVisiblesMixin, DetailView):
         return contexto
 
 
-class SimulacionCreateView(LoginRequiredMixin, PuedeRegistrarMixin, View):
+class SimulacionCreateView(LoginRequiredMixin, PuedeAnalizarMixin, View):
     template_name = "simulacion/formulario.html"
 
     def get(self, request):
@@ -81,7 +81,7 @@ class SimulacionCreateView(LoginRequiredMixin, PuedeRegistrarMixin, View):
         return SimulacionForm(initial=inicial, usuario=request.user)
 
 
-class EscenariosEventoView(LoginRequiredMixin, PuedeRegistrarMixin, View):
+class EscenariosEventoView(LoginRequiredMixin, PuedeAnalizarMixin, View):
     """Ejecuta los escenarios bajo, medio y alto de un evento de lluvia."""
 
     template_name = "simulacion/escenarios.html"

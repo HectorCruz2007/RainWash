@@ -521,7 +521,14 @@ def test_otro_usuario_no_ve_la_comparacion_de_escenarios(
     assert respuesta.status_code == 404
 
 
-def test_un_analista_no_puede_ejecutar_escenarios(client, django_user_model):
+def test_un_analista_si_puede_ejecutar_escenarios(client, django_user_model):
+    # El documento: el analista hidrológico "ejecuta simulaciones" (sección 3).
     analista = django_user_model.objects.create_user("analista", rol="analista")
     client.force_login(analista)
+    assert client.get(reverse("simulacion:escenarios")).status_code == 200
+
+
+def test_un_usuario_de_consulta_no_puede_ejecutar_escenarios(client, django_user_model):
+    lector = django_user_model.objects.create_user("lector", rol="consulta")
+    client.force_login(lector)
     assert client.get(reverse("simulacion:escenarios")).status_code == 403

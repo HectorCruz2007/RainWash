@@ -5,7 +5,7 @@ from django.urls import reverse, reverse_lazy
 from django.views import View
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
-from apps.cuentas.permisos import PuedeRegistrarMixin, exigir_edicion
+from apps.cuentas.permisos import PuedeAnalizarMixin, exigir_analisis
 from apps.parcelas.models import Parcela
 from apps.simulacion.servicios import SimulacionInvalida
 
@@ -36,7 +36,7 @@ class EdicionMixin(LoginRequiredMixin):
 
     def get_object(self, queryset=None):
         objeto = super().get_object(queryset)
-        exigir_edicion(self.request.user, objeto.parcela.propietario_id)
+        exigir_analisis(self.request.user, objeto.parcela.propietario_id)
         return objeto
 
 
@@ -75,7 +75,7 @@ class DetalleEscenario(LoginRequiredMixin, DetailView):
         contexto = super().get_context_data(**kwargs)
         comparacion = servicios.comparar(self.object)
         contexto["comparacion"] = comparacion
-        contexto["puede_editar"] = self.request.user.puede_editar(
+        contexto["puede_editar"] = self.request.user.puede_analizar_de(
             self.object.parcela.propietario_id
         )
         if comparacion.filas:
@@ -111,7 +111,7 @@ class DetalleEscenario(LoginRequiredMixin, DetailView):
         }
 
 
-class GenerarEscenario(LoginRequiredMixin, PuedeRegistrarMixin, View):
+class GenerarEscenario(LoginRequiredMixin, PuedeAnalizarMixin, View):
     """Genera las simulaciones de varias lluvias y las agrupa en un escenario."""
 
     template_name = "escenarios/generar.html"
@@ -162,7 +162,7 @@ class FormularioEscenarioMixin(ConUsuarioEnFormularioMixin):
         return reverse("escenarios:detalle", args=[self.object.pk])
 
 
-class CrearEscenario(LoginRequiredMixin, PuedeRegistrarMixin, FormularioEscenarioMixin, CreateView):
+class CrearEscenario(LoginRequiredMixin, PuedeAnalizarMixin, FormularioEscenarioMixin, CreateView):
     pass
 
 
@@ -192,7 +192,7 @@ class FormularioPeriodoMixin(ConUsuarioEnFormularioMixin):
     success_url = reverse_lazy("escenarios:lista")
 
 
-class CrearPeriodo(LoginRequiredMixin, PuedeRegistrarMixin, FormularioPeriodoMixin, CreateView):
+class CrearPeriodo(LoginRequiredMixin, PuedeAnalizarMixin, FormularioPeriodoMixin, CreateView):
     pass
 
 

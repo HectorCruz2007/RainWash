@@ -48,16 +48,21 @@ fondo.
 
 ## Roles y permisos
 
-| Rol | Ve | Registra | Edita datos de otros | Administra usuarios |
-| --- | --- | --- | --- | --- |
-| Administrador | Todo | Sí | Sí | Sí |
-| Técnico agrícola | Todo | Sí | Sí | No |
-| Analista hidrológico | Todo | No | No | No |
-| Productor agrícola | Solo lo suyo | Sí, a su nombre | No | No |
-| Usuario de consulta | Todo | No | No | No |
+| Rol | Ve | Registra parcelas, suelos y lluvia | Edita datos de otros | Procesa terreno y simula | Administra usuarios |
+| --- | --- | --- | --- | --- | --- |
+| Administrador | Todo | Sí | Sí | Sí, de todos | Sí |
+| Técnico agrícola | Todo | Sí | Sí | Sí, de todos | No |
+| Analista hidrológico | Todo | No | No | Sí, de todos | No |
+| Productor agrícola | Solo lo suyo | Sí, a su nombre | No | Solo lo suyo | No |
+| Usuario de consulta | Todo | No | No | No | No |
+
+"Procesa terreno y simula" es generar, importar y analizar DEM, ejecutar simulaciones y
+escenarios y registrar periodos agrícolas. Así el analista hidrológico trabaja sobre
+cualquier parcela sin modificar los datos de campo, como lo describe el documento.
 
 La matriz está en `apps/cuentas/models.py` y las vistas la consultan con
-`usuario.ve_todo`, `usuario.puede_registrar` y `usuario.puede_editar(propietario_id)`.
+`usuario.ve_todo`, `usuario.puede_registrar`, `usuario.puede_editar(propietario_id)`,
+`usuario.puede_analizar` y `usuario.puede_analizar_de(propietario_id)`.
 
 ## Puesta en marcha
 
@@ -271,6 +276,11 @@ cambios de rutas.
   simulación tiene su red de rutas activas (por donde corren al menos N m³ de agua),
   comparada con la de menor lluvia, y un mapa con una capa por lluvia. El umbral se
   puede cambiar; por omisión es el 2 % del mayor volumen escurrido.
+
+**Corrección al rol de analista (A):** el analista hidrológico ya procesa el terreno,
+ejecuta simulaciones y escenarios y registra periodos agrícolas de cualquier parcela
+(`puede_analizar`, `PuedeAnalizarMixin`), como pide la sección 3 del documento. Antes
+solo podía consultar.
 
 **Día 7 (A):** respaldos, reporte de zonas susceptibles, PostgreSQL y README final.
 

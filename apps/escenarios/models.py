@@ -14,7 +14,8 @@ class DeParcelaQuerySet(models.QuerySet):
         return self.filter(parcela__in=Parcela.objects.visibles_para(usuario))
 
     def editables_para(self, usuario):
-        return self.filter(parcela__in=Parcela.objects.editables_para(usuario))
+        """Los escenarios y periodos son análisis: los edita quien puede analizar la parcela."""
+        return self.filter(parcela__in=Parcela.objects.analizables_para(usuario))
 
 
 class PeriodoAgricola(models.Model):

@@ -45,7 +45,7 @@ class ImportarGeoTIFFForm(_ConEstiloBootstrap):
 
     def __init__(self, *args, usuario, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["parcela"].queryset = Parcela.objects.editables_para(usuario)
+        self.fields["parcela"].queryset = Parcela.objects.analizables_para(usuario)
 
     def clean_archivo(self):
         archivo = self.cleaned_data["archivo"]
@@ -77,7 +77,7 @@ class DescargarDEMForm(_ConEstiloBootstrap):
     def __init__(self, *args, usuario, **kwargs):
         super().__init__(*args, **kwargs)
         # Sin polígono no se sabe qué zona descargar
-        self.fields["parcela"].queryset = Parcela.objects.editables_para(
+        self.fields["parcela"].queryset = Parcela.objects.analizables_para(
             usuario
         ).exclude(geometria=None)
 
@@ -108,7 +108,7 @@ class GenerarDesdePuntosForm(_ConEstiloBootstrap):
         super().__init__(*args, **kwargs)
         # Solo parcelas con al menos 3 puntos de elevación
         self.fields["parcela"].queryset = (
-            Parcela.objects.editables_para(usuario)
+            Parcela.objects.analizables_para(usuario)
             .annotate(total_puntos=Count("puntos"))
             .filter(total_puntos__gte=3)
         )

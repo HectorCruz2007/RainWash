@@ -85,10 +85,10 @@ def test_hay_que_iniciar_sesion(client, nombre):
 
 
 @pytest.mark.parametrize("nombre", ["terreno:importar", "terreno:descargar"])
-def test_quien_no_puede_registrar_no_entra_a_crear(
+def test_quien_no_puede_analizar_no_entra_a_crear(
     cliente, usuario, monkeypatch, nombre
 ):
-    monkeypatch.setattr(type(usuario), "puede_registrar", False)
+    monkeypatch.setattr(type(usuario), "puede_analizar", False)
     assert cliente.get(reverse(nombre)).status_code == 403
 
 
@@ -116,6 +116,7 @@ def test_el_formulario_solo_ofrece_las_parcelas_editables(
     ajeno = django_user_model.objects.create_user("beto", password="x")
     Parcela.objects.create(nombre="Ajena", propietario=ajeno)
     monkeypatch.setattr(type(usuario), "edita_todo", False)
+    monkeypatch.setattr(type(usuario), "analiza_todo", False)
     for nombre in ("terreno:importar", "terreno:descargar"):
         parcelas = list(
             cliente.get(reverse(nombre)).context["form"].fields["parcela"].queryset

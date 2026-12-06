@@ -27,6 +27,14 @@ class ParcelaQuerySet(models.QuerySet):
             return self.all()
         return self.filter(propietario=usuario)
 
+    def analizables_para(self, usuario):
+        """Las parcelas sobre las que el usuario puede procesar el terreno y simular."""
+        if usuario.analiza_todo:
+            return self.all()
+        if usuario.puede_registrar:
+            return self.filter(propietario=usuario)
+        return self.none()
+
     def editables_para(self, usuario):
         """Las parcelas que el usuario puede modificar, según su rol (RF-11.3)."""
         if usuario.edita_todo:

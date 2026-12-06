@@ -13,6 +13,7 @@ from apps.comun.forms import BootstrapMixin
 from .forms import EditarUsuarioForm, NuevoUsuarioForm
 from .models import (
     DESCRIPCION_DE_ROLES,
+    ROLES_QUE_ANALIZAN_TODO,
     ROLES_QUE_EDITAN_TODO,
     ROLES_QUE_REGISTRAN,
     ROLES_QUE_VEN_TODO,
@@ -119,6 +120,8 @@ class RolesYPermisos(LoginRequiredMixin, TemplateView):
                 "ve_todo": rol in ROLES_QUE_VEN_TODO,
                 "registra": rol in ROLES_QUE_REGISTRAN,
                 "edita_todo": rol in ROLES_QUE_EDITAN_TODO,
+                "analiza_todo": rol in ROLES_QUE_ANALIZAN_TODO,
+                "analiza": rol in ROLES_QUE_ANALIZAN_TODO or rol in ROLES_QUE_REGISTRAN,
                 "administra": rol == Rol.ADMINISTRADOR,
             }
             for rol in Rol
