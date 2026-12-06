@@ -1,0 +1,9 @@
+# Respaldo de la base de datos (RF-11.7). Lo lanza rainwash-respaldo.timer.
+[Unit]
+Description=Respaldo diario de RainWash
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/srv/rainwash
+ExecStart=/srv/rainwash/.venv/bin/python manage.py respaldar

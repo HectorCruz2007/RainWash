@@ -23,6 +23,19 @@ if not SECRET_KEY:
 
 ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
 
+# Direcciones completas (con http:// o https://) desde las que se envían formularios.
+# En el servidor: la IP pública o el dominio, por ejemplo http://3.15.20.10
+CSRF_TRUSTED_ORIGINS = [
+    origen for origen in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if origen
+]
+
+# Con DJANGO_HTTPS=1 (cuando el servidor ya tiene certificado) las cookies solo viajan
+# cifradas y todo se redirige a https. Nginx avisa a Django si la petición llegó cifrada.
+HTTPS = os.environ.get("DJANGO_HTTPS", "0") == "1"
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = SECURE_SSL_REDIRECT = HTTPS
+SECURE_CONTENT_TYPE_NOSNIFF = True
+
 # --- Aplicaciones ---
 # Las apps del proyecto van en orden alfabético y una por línea:
 # así dos PR que agregan apps distintas casi nunca chocan.
@@ -127,6 +140,8 @@ USE_TZ = True
 # --- Archivos estáticos y mensajes ---
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
+# Carpeta donde `collectstatic` junta los estáticos para que Nginx los sirva en el servidor.
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
 # --- Fuentes de datos externas ---
 # Carpeta donde motor.fuentes guarda las descargas, para no repetirlas y para que la demo

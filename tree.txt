@@ -193,6 +193,12 @@
 │   ├── settings.py
 │   ├── urls.py
 │   └── wsgi.py
+├── despliegue/
+│   ├── actualizar.sh
+│   ├── nginx-rainwash.conf
+│   ├── rainwash-respaldo.service
+│   ├── rainwash-respaldo.timer
+│   └── rainwash.service
 ├── motor/
 │   ├── fuentes/
 │   │   ├── __init__.py
@@ -264,6 +270,8 @@
 │   │   ├── test_permisos.py
 │   │   ├── test_rol_analista.py
 │   │   └── test_usuarios.py
+│   ├── despliegue/
+│   │   └── test_despliegue.py
 │   ├── escenarios/
 │   │   ├── datos.py
 │   │   ├── test_cambios_rutas.py
@@ -337,5 +345,6 @@
 ├── pyproject.toml
 ├── README.md
 ├── requirements-postgres.txt
+├── requirements-servidor.txt
 ├── requirements.txt
 └── tree.txt
