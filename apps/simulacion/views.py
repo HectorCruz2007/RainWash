@@ -1,15 +1,18 @@
-from django.contrib import messages
+﻿from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views import View
 from django.views.generic import DetailView, ListView
 
+from apps.comun.plotly import URL_PLOTLY_JS
 from apps.cuentas.permisos import PuedeRegistrarMixin
 from apps.lluvia.models import EventoLluvia
 from apps.parcelas.models import Parcela
+from apps.terreno.mapas import limites as limites_geo
 
+from . import mapas, visor3d
 from .forms import EscenariosEventoForm, SimulacionForm
 from .models import Simulacion
 from .servicios import (
@@ -149,5 +152,105 @@ class SimulacionCompararView(LoginRequiredMixin, View):
                 "parcela": parcela,
                 "comparacion": comparacion,
                 "filas": filas,
+            },
+        )
+
+def _datos_mapa_simulacion(simulacion):
+    grid = simulacion.grid_escurrimiento
+    if not grid.crs:
+        return None
+    variables = []
+    for clave in mapas.disponibles(simulacion):
+        try:
+            valores = mapas.matriz_de(clave, simulacion)
+            leyenda = mapas.leyenda(clave, valores)
+        except ValueError:
+            continue
+        definicion = mapas.VARIABLES[clave]
+        variables.append(
+            {
+                "clave": clave,
+                "nombre": definicion["nombre"],
+                "descripcion": definicion["descripcion"],
+                "url": reverse("simulacion:mapa_png", args=[simulacion.pk, clave]),
+                "leyenda": {
+                    "titulo": leyenda.titulo,
+                    "unidad": leyenda.unidad,
+                    "colores": leyenda.colores,
+                    "logaritmica": leyenda.logaritmica,
+                },
+            }
+        )
+    if not variables:
+        return None
+    return {
+        "parcela": simulacion.parcela.geometria,
+        "limites": limites_geo(grid),
+        "variables": variables,
+        "rutas": None,
+    }
+
+
+class SimulacionMapaPNGView(SimulacionesVisiblesMixin, View):
+    """Resultado de la simulación como PNG para el mapa (RF-06.11)."""
+
+    def get(self, request, pk, variable):
+        simulacion = get_object_or_404(self.get_queryset(), pk=pk)
+        if variable not in mapas.VARIABLES:
+            raise Http404("Variable desconocida.")
+        if variable == "acumulacion_escurrimiento" and not simulacion.resultado_acumulacion:
+            raise Http404("La simulación no tiene acumulación de escurrimiento.")
+        try:
+            contenido, _, _ = mapas.png(variable, simulacion)
+        except ValueError as error:
+            raise Http404(str(error)) from None
+        respuesta = HttpResponse(contenido, content_type="image/png")
+        nombre = f"{variable}-sim-{simulacion.pk}.png"
+        respuesta["Content-Disposition"] = f"inline; filename=\"{nombre}\""
+        return respuesta
+
+
+class SimulacionMapaView(SimulacionesVisiblesMixin, DetailView):
+    """Mapa de escurrimiento de una simulación (RF-06.11)."""
+
+    model = Simulacion
+    template_name = "simulacion/mapa.html"
+
+    def get_context_data(self, **contexto):
+        contexto = super().get_context_data(**contexto)
+        contexto["datos_mapa"] = _datos_mapa_simulacion(self.object)
+        contexto["variables"] = [
+            dict(mapas.VARIABLES[c], clave=c) for c in mapas.disponibles(self.object)
+        ]
+        return contexto
+
+
+class SimulacionVisor3DView(SimulacionesVisiblesMixin, View):
+    """Resultado de la simulación en 3D (RF-06.12)."""
+
+    def get(self, request, pk):
+        simulacion = get_object_or_404(self.get_queryset(), pk=pk)
+        disponibles = mapas.disponibles(simulacion)
+        color = request.GET.get("color", "escurrimiento")
+        if color not in disponibles:
+            color = "escurrimiento"
+        try:
+            exageracion = min(max(float(request.GET["exageracion"]), 0.5), 20.0)
+        except (KeyError, ValueError):
+            exageracion = None
+        try:
+            figura = visor3d.figura(simulacion, color=color, exageracion=exageracion)
+        except ValueError as error:
+            raise Http404(str(error)) from None
+        return render(
+            request,
+            "simulacion/visor3d.html",
+            {
+                "object": simulacion,
+                "variables": [dict(mapas.VARIABLES[c], clave=c) for c in disponibles],
+                "color": color,
+                "exageracion": exageracion or 1.0,
+                "grafica": visor3d.html(figura),
+                "url_plotly": URL_PLOTLY_JS,
             },
         )

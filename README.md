@@ -169,6 +169,19 @@ cambios de rutas.
   caudal pico y acumulación, con diferencias absolutas y porcentuales contra el escenario
   base (medio).
 
+**D?a 6 (C):** resultados de simulaci?n en mapas y 3D, E2E y demo.
+
+- Resultados de escurrimiento en mapa (RF-06.11): el detalle de una simulaci?n abre un
+  mapa Leaflet con capas de escurrimiento Q(x, y) (mm) y acumulaci?n de escurrimiento
+  (m?, escala logar?tmica), reproyectadas a lon/lat. Se marca como "Estimado".
+- Resultados en 3D (RF-06.12): visor Plotly que colorea la superficie del DEM con Q o con
+  la acumulaci?n de escurrimiento de la simulaci?n seleccionada, tambi?n marcado como
+  "Estimado".
+- Prueba de punta a punta con DEM sint?tico: ejecuta la simulaci?n, guarda rejillas y
+  verifica mapa/visor 3D.
+- Comando `cargar_demo`: carga una demo local/offline (usuario, parcela, DEM desde cach?,
+  suelo, evento y simulaci?n) sin llamadas a internet.
+
 ## Tecnología
 
 Python 3.12, Django 5.2 y SQLite en desarrollo. El historial de cambios usa

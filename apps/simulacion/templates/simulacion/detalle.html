@@ -5,7 +5,11 @@
 {% block contenido %}
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h1 class="mb-0">Simulación de {{ simulacion.parcela }}</h1>
-  <a class="btn btn-outline-secondary" href="{% url 'simulacion:lista' %}">Volver</a>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-primary" href="{% url 'simulacion:mapa' simulacion.pk %}">Ver mapa</a>
+    <a class="btn btn-outline-primary" href="{% url 'simulacion:visor3d' simulacion.pk %}">Ver 3D</a>
+    <a class="btn btn-outline-secondary" href="{% url 'simulacion:lista' %}">Volver</a>
+  </div>
 </div>
 
 <p><span class="badge text-bg-warning">Estimado</span> Resultado calculado con SCS-CN.</p>
