@@ -38,3 +38,36 @@ jobs:
 
       - name: Pruebas
         run: pytest
+
+  # Las mismas pruebas sobre PostgreSQL, la base de datos de despliegue.
+  postgresql:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: rainwash
+          POSTGRES_PASSWORD: rainwash
+          POSTGRES_DB: rainwash
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DB_MOTOR: postgresql
+      DB_CONTRASENA: rainwash
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependencias
+        run: pip install -r requirements-postgres.txt
+
+      - name: Migraciones
+        run: python manage.py migrate --noinput
+
+      - name: Pruebas
+        run: pytest

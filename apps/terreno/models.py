@@ -43,7 +43,7 @@ class ModeloElevacion(ProcedenciaMixin):
     # Tamaño de celda en las unidades del sistema de coordenadas (metros o grados)
     dx = models.FloatField(editable=False)
     dy = models.FloatField(editable=False)
-    crs = models.CharField("sistema de coordenadas", max_length=60, editable=False)
+    crs = models.CharField("sistema de coordenadas", max_length=255, editable=False)
     celdas_validas = models.PositiveIntegerField(editable=False)
     elevacion_min = models.FloatField("elevación mínima (m)", null=True, editable=False)
     elevacion_max = models.FloatField("elevación máxima (m)", null=True, editable=False)

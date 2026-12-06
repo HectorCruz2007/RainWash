@@ -1,0 +1,3 @@
+-r requirements.txt
+# Solo para usar PostgreSQL en lugar de SQLite (DB_MOTOR=postgresql en .env).
+psycopg[binary]==3.3.9

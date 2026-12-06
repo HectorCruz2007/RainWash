@@ -8,6 +8,7 @@ from django.views.generic import TemplateView
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("cuentas/", include("apps.cuentas.urls")),
+    path("datos/", include("apps.comun.urls")),
     path("lluvia/", include("apps.lluvia.urls")),
     path("parcelas/", include("apps.parcelas.urls")),
     path("escenarios/", include("apps.escenarios.urls")),
