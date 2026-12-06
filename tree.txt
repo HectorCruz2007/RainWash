@@ -151,12 +151,15 @@
 │   │   ├── apps.py
 │   │   ├── exportar.py
 │   │   ├── forms.py
+│   │   ├── forms_riesgo.py
 │   │   ├── importacion.py
 │   │   ├── mapas.py
 │   │   ├── models.py
+│   │   ├── riesgo.py
 │   │   ├── servicios.py
 │   │   ├── urls.py
 │   │   ├── views.py
+│   │   ├── views_riesgo.py
 │   │   └── visor3d.py
 │   └── __init__.py
 ├── config/
@@ -184,6 +187,7 @@
 │   ├── lluvia.py
 │   ├── resumen_terreno.py
 │   ├── sinteticos.py
+│   ├── susceptibilidad.py
 │   ├── textura.py
 │   ├── topografia.py
 │   └── unidades.py
@@ -216,6 +220,8 @@
 │   │   └── punto_form.html
 │   ├── registration/
 │   │   └── login.html
+│   ├── terreno/
+│   │   └── susceptibilidad.html
 │   ├── base.html
 │   ├── base_mapa.html
 │   └── inicio.html
@@ -278,11 +284,14 @@
 │   ├── suelos/
 │   │   ├── test_prellenado.py
 │   │   └── test_suelos.py
+│   ├── susceptibilidad/
+│   │   └── test_susceptibilidad.py
 │   ├── terreno/
 │   │   ├── test_analisis.py
 │   │   ├── test_exportar.py
 │   │   ├── test_importacion.py
 │   │   ├── test_mapas_visor.py
+│   │   ├── test_riesgo.py
 │   │   ├── test_servicios.py
 │   │   └── test_vistas.py
 │   ├── topografia/
